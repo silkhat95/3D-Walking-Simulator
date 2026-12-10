@@ -182,37 +182,34 @@ static std::vector<LSeg> liverySegs(const Livery& L, float y0, float y1) {
 // 窓・ライト・中央のドアの部分には図柄を貼らない（描画側で除外する）
 struct FRect { float x0, x1, y0, y1; V3 c; };
 static std::vector<FRect> frontDesign(int li) {
-	const V3 red = { 0.78f, 0.08f, 0.12f }, maroon = { 0.55f, 0.08f, 0.14f }, white = { 0.95f, 0.96f, 0.98f };
+	const V3 red = { 0.70f, 0.10f, 0.14f }, maroon = { 0.62f, 0.08f, 0.14f }, white = { 0.95f, 0.96f, 0.98f };
 	const V3 navy = { 0.12f, 0.22f, 0.45f }, orange = { 0.95f, 0.50f, 0.10f }, silver = { 0.78f, 0.80f, 0.83f };
-	const V3 blue = { 0.10f, 0.40f, 0.75f }, grey = { 0.88f, 0.89f, 0.90f }, lblue = { 0.35f, 0.65f, 0.85f };
-	const V3 darkgrey = { 0.30f, 0.31f, 0.34f };
+	const V3 blue = { 0.10f, 0.40f, 0.75f }, grey = { 0.80f, 0.82f, 0.85f }, black = { 0.06f, 0.07f, 0.09f };
+	const V3 charcoal = { 0.30f, 0.31f, 0.34f };
 	switch (li) {
-	case 0:   // 近鉄1237系：窓の周りを赤が回る
-		return { { -1.24f, 1.24f, 1.60f, 2.08f, red },{ -1.24f, -1.12f, 2.08f, 3.22f, red },{ 1.12f, 1.24f, 2.08f, 3.22f, red } };
-	case 1:   // 北急8000系：窓の下に濃い赤の細帯
-		return { { -1.24f, 1.24f, 1.50f, 1.78f, maroon } };
-	case 2:   // 大阪メトロ30000系：下の赤と白の帯
-		return { { -1.24f, 1.24f, 0.40f, 1.04f, red },{ -1.24f, 1.24f, 1.04f, 1.08f, white } };
-	case 3:   // 東武8000系：下の青帯
-		return { { -1.24f, 1.24f, 0.90f, 1.08f, blue },{ -1.24f, 1.24f, 0.84f, 0.90f, lblue } };
-	case 4:   // 阪神5500系旧塗装：下半分が白
-		return { { -1.24f, 1.24f, 0.40f, 1.46f, white } };
-	case 5:   // 阪神9000系：窓の下の橙帯
-		return { { -1.24f, 1.24f, 1.52f, 1.70f, orange },{ -1.24f, 1.24f, 1.72f, 1.76f, white } };
-	case 6:   // 207系体質改善車：窓の周りの紺と細い橙
-		return { { -1.24f, 1.24f, 1.80f, 2.08f, navy },{ -1.24f, -1.14f, 2.08f, 3.22f, navy },{ 1.14f, 1.24f, 2.08f, 3.22f, navy },
-				 { -1.24f, 1.24f, 1.72f, 1.78f, orange } };
-	case 7:   // 321系：窓の周りの紺と細い橙
-		return { { -1.24f, 1.24f, 1.55f, 2.08f, navy },{ -1.24f, -1.14f, 2.08f, 3.22f, navy },{ 1.14f, 1.24f, 2.08f, 3.22f, navy },
-				 { -1.24f, 1.24f, 1.47f, 1.52f, orange } };
-	case 8:   // 近鉄1A系：下半分が銀
-		return { { -1.24f, 1.24f, 0.40f, 1.10f, silver } };
-	case 9:   // 近鉄1257f：中ほどの灰色帯
-		return { { -1.24f, 1.24f, 1.45f, 2.05f, grey } };
-	case 10:  // 近鉄1021f：下半分が白
+	case 0:   // 近鉄1237系（写真3）：窓の周りの赤、下は白
+		return { { -1.24f, 1.24f, 3.12f, 3.22f, red },{ -1.24f, -1.12f, 2.08f, 3.12f, red },{ 1.12f, 1.24f, 2.08f, 3.12f, red } };
+	case 1:   // 北急8000系（写真1）：窓の下のあたりから赤
+		return { { -1.24f, 1.24f, 1.42f, 2.08f, maroon } };
+	case 2:   // 大阪メトロ30000系（写真4）：下の赤い帯と白い細線
+		return { { -1.24f, 1.24f, 1.10f, 1.92f, red },{ -1.24f, 1.24f, 1.92f, 1.96f, white } };
+	case 3:   // 東武8000系（写真5）：ライトの段の青い帯
+		return { { -1.24f, 1.24f, 1.22f, 1.62f, blue } };
+	case 4:   // 阪神5500系旧塗装（写真6）：窓の下から下は白
+		return { { -1.24f, 1.24f, 0.40f, 2.02f, white } };
+	case 5:   // 阪神9000系（写真7）：濃い灰色の前面、上と下に橙
+		return { { -1.24f, 1.24f, 0.95f, 3.12f, charcoal },{ -1.24f, 1.24f, 0.55f, 0.95f, orange },{ -1.24f, 1.24f, 3.12f, 3.22f, orange } };
+	case 6:   // 207系（写真8）：前面は銀色のまま
+		return {};
+	case 7:   // 321系（写真9）：窓の下から上は紺、ライトの上に橙の細線
+		return { { -1.24f, 1.24f, 1.50f, 3.22f, navy },{ -1.24f, 1.24f, 1.44f, 1.50f, orange } };
+	case 8:   // 近鉄1A系（写真10）：窓の下の黒い帯、下は銀色の先端
+		return { { -1.24f, 1.24f, 1.90f, 3.22f, black },{ -1.24f, 1.24f, 0.40f, 0.92f, silver } };
+	case 9:   // 近鉄1257f（写真2）：下の灰色の先端
+		return { { -1.24f, 1.24f, 0.40f, 0.92f, grey } };
+	case 10:  // 近鉄1021f：前面の写真がないので従来のまま
 		return { { -1.24f, 1.24f, 0.40f, 1.60f, white } };
 	default:  // 幻想9210f：図柄なし（曲線の角は別に描く）
-		(void)darkgrey;
 		return {};
 	}
 }
@@ -354,7 +351,8 @@ static Pose trackAt(float s) {
 }
 
 
-struct Vtx { V3 p, n, c; float e; };
+static float g_curF = 0.0f;   // 1 のとき、ここで作る頂点は地面・床（雨で濡れて鏡面反射する）
+struct Vtx { V3 p, n, c; float e; float f = g_curF; };
 using Verts = std::vector<Vtx>;
 static float g_curE = 0.0f;
 static std::vector<V3> g_lampPos;
@@ -588,6 +586,7 @@ struct RailSim {
 static RailSim g_rs;
 
 static const float V_MAX = 100.0f / 3.6f, V_SHUNT = 40.0f / 3.6f, V_PULL = 60.0f / 3.6f, A_BRK = 1.10f, A_PAT = 0.95f;
+static const float TRAIN_TAU = 0.10f;   // 目標速度へ近づける時定数 [s]（小さいほど目標に忠実）
 static const float DW_WAIT = 0.5f, DW_OPEN = 2.5f, DW_HOLD = 4.5f, DW_CLOSE = 2.5f, DW_POST = 1.0f;
 static const double HEADWAY_G = 30.0 * 60.0, FIRST_DEP_G = 5.0 * 3600.0, LAST_ARR_G = 24.0 * 3600.0;
 
@@ -858,13 +857,19 @@ static void trainMove(Train& t, float dt) {
 			cap(d, 0.0f, m);
 		}
 	}
+	// 目標速度へ一次遅れで近づける。目標を直接追うと、加速(+1.1)と減速(-1.1)が毎フレーム入れ替わってガタつくため
 	const float v0 = t.v;
-	if (t.v < vAllow) t.v = std::min(vAllow, t.v + accelAt(std::max(t.v, 1.0f)) * dt);
-	else t.v = std::max(vAllow, t.v - A_BRK * dt);
+	{
+		float aDes = (vAllow - t.v) / TRAIN_TAU;
+		aDes = std::min(std::max(aDes, -A_BRK), accelAt(std::max(t.v, 1.0f)));
+		t.v = std::max(0.0f, t.v + aDes * dt);
+	}
 	t.acc = (t.v - v0) / std::max(dt, 1e-4f);
 	t.s = wrapS(t.s + (float)t.dir * t.v * dt);
+
+	// 停止位置の近くで、速度もほぼゼロになってから止める（以前は 30cm・約3km/h で強制的に瞬間移動して止めていた）
 	const float d2 = aheadDist(t, tgt);
-	if ((d2 <= 0.30f && t.v < 2.0f) || d2 < -0.3f) { t.s = wrapS(tgt); onArrive(t); }
+	if ((fabsf(d2) <= 0.05f && t.v < 0.05f) || d2 < -0.3f) { t.s = wrapS(tgt); onArrive(t); }
 }
 
 static void crossingUpdate(float dt) {
@@ -1240,6 +1245,97 @@ static void addFenceSpan(Verts& v, V3 a, V3 b, float baseY, V3 col) {
 }
 static void addPost(Verts& v, V3 p, float h, V3 col) { addBox(v, p + V3{ 0, h * 0.5f, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 }, { 0.04f, h * 0.5f, 0.04f }, col); }
 
+// ---- 駅標（駅名と左右の隣の駅名）。線路と平行に、ホームの電光掲示板と電光掲示板の間に置く ----
+// 文字は GDI で描き、色の付いた画素を面にする（電光掲示板と同じ方式）。
+// 表と裏の両方に、それぞれの見る人から正しく読める向きで描く（見る人から見た右は cross(m, up)。ゲームの視点と同じ左手系）。
+static void signSide(Verts& v, V3 C, V3 up, V3 m, const std::wstring& name, const std::wstring& leftName, const std::wstring& rightName) {
+	const V3 rv = cross(m, up);   // 見る人から見た右（文字は左から右へ読む）
+	const int W = 368, H = 120, BAND = 86;   // 1 画素 = 0.0125m。標は 4.6m × 1.5m。上段（駅名）と下段（隣の駅名）
+	const float PX = 0.0125f;
+	const float halfW = W * 0.5f, halfH = H * 0.5f;
+
+	HDC dc = CreateCompatibleDC(nullptr);
+	BITMAPINFO bi{};
+	bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER); bi.bmiHeader.biWidth = W; bi.bmiHeader.biHeight = -H;
+	bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32; bi.bmiHeader.biCompression = BI_RGB;
+	DWORD* bits = nullptr;
+	HBITMAP bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, (void**)&bits, nullptr, 0);
+	if (!bmp || !bits) { if (bmp) DeleteObject(bmp); DeleteDC(dc); return; }
+	HGDIOBJ oldBmp = SelectObject(dc, bmp);
+
+	const COLORREF cBG = RGB(235, 242, 248), cBlue = RGB(20, 100, 200);
+	RECT all = { 0, 0, W, H };
+	HBRUSH brBG = CreateSolidBrush(cBG); FillRect(dc, &all, brBG); DeleteObject(brBG);
+	RECT band = { 0, BAND, W, H };
+	HBRUSH brBlue = CreateSolidBrush(cBlue); FillRect(dc, &band, brBlue); DeleteObject(brBlue);
+	SetBkMode(dc, TRANSPARENT);
+
+	HFONT fMain = CreateFontW(-58, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"MS Mincho");
+	HFONT fSub = CreateFontW(-24, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"MS Gothic");
+	const UINT fl = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX;
+	SelectObject(dc, fMain); SetTextColor(dc, RGB(0, 0, 0));
+	RECT rMain = { 0, 0, W, BAND };
+	DrawTextW(dc, name.c_str(), -1, &rMain, fl | DT_CENTER);
+	SelectObject(dc, fSub); SetTextColor(dc, RGB(255, 255, 255));
+	RECT rLA = { 8, BAND, 44, H }, rLN = { 48, BAND, (int)halfW - 6, H }, rRN = { (int)halfW + 6, BAND, W - 48, H }, rRA = { W - 44, BAND, W - 8, H };
+	DrawTextW(dc, L"←", -1, &rLA, fl | DT_CENTER);
+	DrawTextW(dc, leftName.c_str(), -1, &rLN, fl | DT_LEFT | DT_END_ELLIPSIS);
+	DrawTextW(dc, rightName.c_str(), -1, &rRN, fl | DT_RIGHT | DT_END_ELLIPSIS);
+	DrawTextW(dc, L"→", -1, &rRA, fl | DT_CENTER);
+	GdiFlush();
+
+	// 面にする: 背景と青い帯は四角形、文字は色の付いた画素を横に連結して四角形にする
+	const float prevE = g_curE; g_curE = 1.0f;   // 照明の影響を受けない（夜も見える）
+	auto P = [&](float x, float y, float z) { return C + rv * ((x - halfW) * PX) + up * ((halfH - y) * PX) + m * z; };
+	auto quad = [&](V3 a, V3 b, V3 c, V3 d, V3 nn, V3 col) {
+		const V3 pp[6] = { a, b, c, a, c, d };
+		for (int i = 0; i < 6; i++) v.push_back({ pp[i], nn, col, g_curE });
+		};
+	const float zF = 0.004f;
+	quad(P(0, 0, zF), P(W, 0, zF), P(W, H, zF), P(0, H, zF), m, V3{ 0.92f, 0.95f, 0.97f });
+	quad(P(0, BAND, zF + 0.001f), P(W, BAND, zF + 0.001f), P(W, H, zF + 0.001f), P(0, H, zF + 0.001f), m, V3{ 0.08f, 0.39f, 0.78f });
+	for (int y = 0; y < H; y++) {
+		int x = 0;
+		while (x < W) {
+			const DWORD c0 = bits[y * W + x] & 0xFFFFFF;
+			if (c0 != 0x000000 && c0 != 0xFFFFFF) { x++; continue; }   // 背景・青の帯は四角形で描いてある
+			int x1 = x + 1;
+			while (x1 < W && (bits[y * W + x1] & 0xFFFFFF) == c0) x1++;
+			const V3 col = (c0 == 0) ? V3{ 0.0f, 0.0f, 0.0f } : V3{ 1.0f, 1.0f, 1.0f };
+			const float zt = zF + 0.002f;
+			quad(P(x, y, zt), P(x1, y, zt), P(x1, y + 1, zt), P(x, y + 1, zt), m, col);
+			x = x1;
+		}
+	}
+	g_curE = prevE;
+
+	SelectObject(dc, GetStockObject(SYSTEM_FONT));
+	DeleteObject(fMain); DeleteObject(fSub);
+	SelectObject(dc, oldBmp); DeleteObject(bmp); DeleteDC(dc);
+}
+// 駅標: ホームの側（in）を向く表と、その反対の裏の両方を描く。左の隣の駅は、その見る人から見て左にある駅（線路の順の前後で決める）
+static void buildStationSign(Verts& v, int stn, float s, float lc, float in) {
+	const int ns = (int)g_stations.size();
+	if (ns < 1) return;
+	const int prevS = (stn - 1 + ns) % ns, nextS = (stn + 1) % ns;
+	const std::wstring name = g_stations[stn].name;
+	const TFrame F = trackFrame(s);
+	const V3 n = F.r * in;   // ホームの側
+	const V3 C = fPt(F, lc, 4.95f);
+	// 板の厚み: 電光掲示板と同じ（厚さ 0.18m）。文字の面は板の表・裏から少し前に出す
+	{
+		const float prevE = g_curE; g_curE = 0.0f;
+		addBox(v, C, F.r, F.u, F.f, { 0.09f, 0.75f, 2.3f }, V3{ 0.55f, 0.57f, 0.60f });   // 半幅 2.3m × 高さ 1.5m × 厚さ 0.18m
+		g_curE = prevE;
+	}
+	for (int side = 0; side < 2; side++) {
+		const V3 m = side ? n * -1.0f : n;             // この面の見る人の側
+		const V3 leftDir = cross(m, F.u) * -1.0f;      // 見る人から見て左の向き
+		const bool leftIsNext = dot(leftDir, F.f) > 0.0f;
+		const int leftS = leftIsNext ? nextS : prevS, rightS = leftIsNext ? prevS : nextS;
+		signSide(v, C + m * 0.095f, F.u, m, name, g_stations[leftS].name, g_stations[rightS].name);
+	}
+}
 static void buildStation(Verts& v, int stn) {
 	const StationData& st = g_stations[stn];
 	PfDef pd[2]; stationPlatforms(stn, pd);
@@ -1248,6 +1344,7 @@ static void buildStation(Verts& v, int stn) {
 	for (int pi = 0; pi < 2; pi++) {
 		const PfDef& P = pd[pi];
 		g_curE = 1.0f;
+		g_curF = 1.0f;   // ホームの床
 		{
 			const std::vector<PPt> pf = { { P.a, -0.5f },{ P.b, -0.5f },{ P.b, 1.63f },{ P.b - 0.06f, 1.67f },{ P.a + 0.06f, 1.67f },{ P.a, 1.63f } };
 			const std::vector<V3> ec = { cc * 0.6f, cc * 0.85f, cc * 0.95f, cc * 1.04f, cc * 0.95f, cc * 0.85f };
@@ -1262,6 +1359,7 @@ static void buildStation(Verts& v, int stn) {
 			sweepProfileF(v, pf, ec, P0, P1, 2.0f, [](float) { return 0.0f; }, 0.0f, true, y0);
 		}
 		g_curE = 0.0f;
+		g_curF = 0.0f;
 
 		for (int f = 0; f < P.nf; f++) {
 			const int trk = P.trk[f]; const float lat = P.edge[f] + (float)P.inward[f] * 0.20f;
@@ -1327,6 +1425,8 @@ static void buildStation(Verts& v, int stn) {
 				BoardObj B; B.c = fPt(F, lc, 4.95f); B.r = F.r; B.f = F.f; B.u = F.u; B.stn = stn; B.line = line; B.w = 4.8f; B.h = 1.8f;
 				g_boardObjs.push_back(B);
 			}
+			// 駅標: 電光掲示板と電光掲示板の間（56m と 100m の中間）に、線路と平行に置く
+			buildStationSign(v, stn, P0 + 78.0f, e + in * 2.5f, in);
 			{
 				const TFrame F = trackFrame(stopHead(line, stn));
 				const float lc = e + in * 0.75f;
@@ -1436,13 +1536,17 @@ static void buildCrossing(Verts& v, float sc) {
 	const TFrame F = trackFrame(sc);
 	const V3 deckC = { 0.60f, 0.60f, 0.58f }, road = { 0.20f, 0.20f, 0.22f }, steel = { 0.55f, 0.57f, 0.58f };
 	g_curE = 0.0f;
+	g_curF = 1.0f;   // 踏切の路面・デッキ
 	{
 		const std::vector<PPt> pf = { { -11.4f, -0.5f },{ 11.4f, -0.5f },{ 11.4f, -0.17f },{ 8.4f, 0.47f },{ -8.4f, 0.47f },{ -11.4f, -0.17f } };
 		const std::vector<V3> ec = { deckC * 0.6f, deckC * 0.9f, road * 1.2f, road * 1.4f, road * 1.2f, deckC * 0.9f };
 		sweepProfileF(v, pf, ec, sc - 3.0f, sc + 3.0f, 3.0f, [](float) { return 0.0f; }, 0.0f, true, deckC);
 	}
+	g_curF = 0.0f;
 	for (int sg = -1; sg <= 1; sg += 2) {
+		g_curF = 1.0f;
 		fBox(v, F, sg * (11.4f + 14.0f), -0.17f - 0.15f, 0.0f, { 14.0f, 0.15f, 3.0f }, road);
+		g_curF = 0.0f;
 		const float lc = sg * 12.6f;
 		for (int sz = -1; sz <= 1; sz += 2) {
 			fBox(v, F, lc, 1.6f, 3.9f * sz, { 0.10f, 1.8f, 0.10f }, steel);
@@ -4002,11 +4106,13 @@ static Verts buildScenery() {
 		return Vtx{ { x, h, z }, n, terrC(x, z, h, n.y), 0.0f };
 		};
 	v.reserve((size_t)N * N * 6 + 400000);
+	g_curF = 1.0f;   // 地形（地面）
 	for (int iz = 0; iz < N; iz++) for (int ix = 0; ix < N; ix++) {
 		Vtx a = vtx(ix, iz), b = vtx(ix + 1, iz), c = vtx(ix + 1, iz + 1), d = vtx(ix, iz + 1);
 		v.push_back(a); v.push_back(b); v.push_back(c);
 		v.push_back(a); v.push_back(c); v.push_back(d);
 	}
+	g_curF = 0.0f;
 
 
 	auto waterQuad = [&](V3 a, V3 b, V3 c, V3 d, V3 col) {
@@ -4131,6 +4237,8 @@ cbuffer FrameCB : register(b1) {
 	uint4 carType;
 	row_major float4x4 carW[4];
 	row_major float4x4 carInv[4];
+	row_major float4x4 trInv[32];   // 250m 以内の車両の逆行列（反射の判定用。BVH の車両枠 4 つとは別）
+	float4 trN;                     // trInv の使用数（x）
 	float4 lampP[16];   // same as LAMP_HW_MAX (C++ side)
 	float4 lampI;
 	float4 flA;
@@ -4153,8 +4261,8 @@ Texture2DMS<float> gDepth : register(t4);
 Texture2D<float4> gAlb : register(t6);
 SamplerState gSamp : register(s0);
 
-struct VI { float3 p : POSITION; float3 n : NORMAL; float3 c : COLOR; float e : TEXCOORD0; };
-struct VO { float4 p : SV_POSITION; float3 n : NORMAL; float3 c : COLOR; float e : TEXCOORD0; float3 wp : TEXCOORD1; };
+struct VI { float3 p : POSITION; float3 n : NORMAL; float3 c : COLOR; float e : TEXCOORD0; float f : TEXCOORD1; };
+struct VO { float4 p : SV_POSITION; float3 n : NORMAL; float3 c : COLOR; float e : TEXCOORD0; float3 wp : TEXCOORD1; float f : TEXCOORD2; };
 VO vs(VI i) {
 	VO o;
 	float4 w = mul(float4(i.p, 1), gWorld);
@@ -4162,11 +4270,12 @@ VO vs(VI i) {
 	o.n = mul(i.n, (float3x3)gWorld);
 	o.c = i.c;
 	o.e = i.e;
+	o.f = i.f;
 	o.wp = w.xyz;
 	return o;
 }
 
-struct RHit { float t; float3 n; float3 col; float emis; };
+struct RHit { float t; float3 n; float3 col; float emis; float train; };
 float3 unpackCol(uint p) { return float3(p & 255u, (p >> 8) & 255u, (p >> 16) & 255u) * (1.0 / 255.0); }
 float3 sfix(float3 d) {
 	return float3(abs(d.x) < 1e-8 ? 1e-8 : d.x, abs(d.y) < 1e-8 ? 1e-8 : d.y, abs(d.z) < 1e-8 ? 1e-8 : d.z);
@@ -4281,12 +4390,13 @@ RHit resolveHit(SceneHit h)
 	uint pk = asuint(a.w);
 	r.t = h.t; r.n = n; r.col = unpackCol(pk);
 	r.emis = (((pk >> 24) & 255u) > 127u) ? 1.0 : 0.0;
+	r.train = (h.car >= 0) ? 1.0 : 0.0;
 	return r;
 }
 
 bool traceRay(float3 o, float3 d, float tmax, bool anyHit, out RHit r)
 {
-	r.t = tmax; r.n = float3(0, 1, 0); r.col = float3(0, 0, 0); r.emis = 0;
+	r.t = tmax; r.n = float3(0, 1, 0); r.col = float3(0, 0, 0); r.emis = 0; r.train = 0;
 	SceneHit h;
 	bool b = traceSW(o, d, tmax, anyHit, h);
 	if (b) { r.t = h.t; if (!anyHit) r = resolveHit(h); }
@@ -4296,7 +4406,7 @@ bool traceRay(float3 o, float3 d, float tmax, bool anyHit, out RHit r)
 
 bool traceRay(float3 o, float3 d, float tmax, bool anyHit, out RHit r)
 {
-	r.t = tmax; r.n = float3(0, 1, 0); r.col = float3(0, 0, 0); r.emis = 0;
+	r.t = tmax; r.n = float3(0, 1, 0); r.col = float3(0, 0, 0); r.emis = 0; r.train = 0;
 	RayDesc ray;
 	ray.Origin = o; ray.Direction = d; ray.TMin = 0.0; ray.TMax = tmax;
 	RayQuery<RAY_FLAG_FORCE_OPAQUE> q;
@@ -4324,6 +4434,7 @@ bool traceRay(float3 o, float3 d, float tmax, bool anyHit, out RHit r)
 			uint pk = asuint(a.w);
 			r.n = n; r.col = unpackCol(pk);
 			r.emis = (((pk >> 24) & 255u) > 127u) ? 1.0 : 0.0;
+			r.train = (inst != 0) ? 1.0 : 0.0;
 		}
 	}
 	return b;
@@ -4378,6 +4489,29 @@ float3 shoulder(float3 c)
 }
 
 
+// ---- 天候（env.z: 0=晴 1=曇り 2=雨 3=雷雨 / env.w: 雷の閃光 0〜1）----
+int wxCode() { return (int)(env.z + 0.5); }
+float wxCover() { int c = wxCode(); return c == 0 ? 0.0 : (c == 1 ? 0.7 : (c == 2 ? 0.9 : 1.0)); }
+float wxRain() { int c = wxCode(); return c == 2 ? 0.8 : (c == 3 ? 1.0 : 0.0); }
+float wxStorm() { return wxCode() == 3 ? 1.0 : 0.0; }
+float3 wxGrade(float3 c)
+{
+    float cv = wxCover(), st = wxStorm(), nf = sunDir.w;
+    float kDay = (1.0 - 0.12 * cv) * lerp(1.0, 0.42, st);
+    float kNight = lerp(1.0, 1.5, st);
+    c *= lerp(kDay, kNight, nf);
+    float lum = dot(c, float3(0.3, 0.59, 0.11));
+    return lerp(c, lum * float3(0.86, 0.92, 1.06), st * 0.22);
+}
+float3 wxSkyBase(float3 c)
+{
+    float cv = wxCover();
+    float lum = dot(c, float3(0.3, 0.59, 0.11));
+    return wxGrade(lerp(c, lum * float3(0.95, 0.97, 1.0), cv * 0.5));
+}
+float3 wxSky(float3 c) { return wxSkyBase(c) + env.w * float3(0.55, 0.68, 0.95) * 0.9; }
+float3 wxFlashAdd() { return env.w * float3(0.55, 0.68, 0.95) * 0.35; }
+
 float sunLowK() { return 1.0 - smoothstep(0.02, 0.45, sunDir.y); }
 float3 skyBase(float3 d)
 {
@@ -4408,7 +4542,7 @@ float3 skyCol(float3 d)
 float3 fogCol(float3 d)
 {
 	float3 day = skyBase(normalize(float3(d.x, max(d.y, 0.0) * 0.3, d.z)));
-	return lerp(day, float3(0.01, 0.015, 0.045), sunDir.w);
+	return wxSkyBase(lerp(day, float3(0.01, 0.015, 0.045), sunDir.w));
 }
 
 
@@ -4463,6 +4597,7 @@ float3 waterN(float2 p, float t, float dist)
 float3 skyFull(float3 d)
 {
 	float nf = sunDir.w;
+	const float cc = wxCover();
 	float3 c = skyCol(d);
 	if (nf > 0.01)
 	{
@@ -4473,12 +4608,12 @@ float3 skyFull(float3 d)
 			float hh = hash12(cell);
 			float2 f = frac(sp) - 0.5 - (float2(hash12(cell + 7.1), hash12(cell + 3.3)) - 0.5) * 0.6;
 			float star = step(0.985, hh) * smoothstep(0.16, 0.0, length(f)) * (0.35 + 0.65 * (hh - 0.985) / 0.015);
-			c += float3(0.85, 0.90, 1.0) * star * saturate(d.y * 4.0) * nf * nf;
+			c += float3(0.85, 0.90, 1.0) * star * saturate(d.y * 4.0) * nf * nf * (1.0 - cc);
 		}
 		float md = dot(d, -sunDir.xyz);
-		c += float3(0.85, 0.90, 1.0) * (smoothstep(0.99955, 0.99985, md) * 1.6 + pow(saturate(md), 300.0) * 0.10) * nf * nf;
+		c += float3(0.85, 0.90, 1.0) * (smoothstep(0.99955, 0.99985, md) * 1.6 + pow(saturate(md), 300.0) * 0.10) * nf * nf * (1.0 - cc);
 	}
-	if (nf < 0.999 && rtG.y > 0.5 && d.y > 0.012)
+	if (nf < 0.999 && (rtG.y > 0.5 || cc > 0.01) && d.y > 0.012)
 	{
 		float t = rtF.x;
 		float fadeH = smoothstep(0.012, 0.16, d.y) * (1.0 - nf);
@@ -4497,15 +4632,20 @@ float3 skyFull(float3 d)
 
 		float2 q = (camPos.xz + d.xz * (1200.0 / d.y) + float2(t * 6.0, t * 2.5)) * 0.00042;
 		float dn = fbm2(q, (rtG.y > 1.5) ? 5 : 3);
-		float cov = smoothstep(0.54, 0.76, dn);
+		// 雲量: 曇り（cc 0.7）は空の 90%、雨・雷雨（cc 0.9 以上）は空の 100% を覆う。
+		// cloudMid は dn の下位 10%（実測: 3オクターブ 0.315、5オクターブ 0.332）。dn がこの値より大きい所が「覆われた」所になる。
+		const float cloudMid = (rtG.y > 1.5) ? 0.332 : 0.315;
+		const float mid = lerp(0.54, cloudMid, saturate(cc / 0.7));
+		const float full = saturate((cc - 0.7) / 0.2);   // 0.7 → 0、0.9 以上 → 1（空全体を覆う）
+		float cov = lerp(smoothstep(mid - 0.11, mid + 0.11, dn), 1.0, full);
 		if (cov > 0.001)
 		{
 			float dn2 = fbm2(q + sunDir.xz / max(sunDir.y, 0.2) * 0.05, (rtG.y > 1.5) ? 4 : 2);
 			float shade = saturate((dn - dn2) * 3.2 + 0.58);
-			c = lerp(c, lerp(dark, lit, shade), cov * 0.95 * fadeH);
+			c = lerp(c, lerp(lerp(dark, float3(0.46, 0.48, 0.52), cc * 0.7), lit, shade), cov * (0.95 + 0.05 * cc) * lerp(fadeH, 1.0, full));
 		}
 	}
-	return c;
+	return wxSky(c);
 }
 
 bool occluded(float3 o, float3 d, float tmax)
@@ -4523,7 +4663,7 @@ float3 hemiAmb(float3 n)
 	return a * lerp(float3(0.70, 0.55, 0.62), float3(1.0, 1.0, 1.0), k) * lerp(0.60, 1.0, k);
 }
 float3 sunCol() { return lerp(float3(1.0, 0.45, 0.18), float3(1.0, 0.95, 0.86), smoothstep(0.0, 0.30, sunDir.y)); }
-float sunI() { return 0.80 * smoothstep(0.0, 0.12, sunDir.y); }
+float sunI() { return 0.80 * smoothstep(0.0, 0.12, sunDir.y) * (1.0 - 0.75 * wxCover()); }
 
 float3 shadeHit(RHit h, float3 rd, float3 hp, bool withShadow)
 {
@@ -4534,7 +4674,7 @@ float3 shadeHit(RHit h, float3 rd, float3 hp, bool withShadow)
 	if (nf > 0.999) return night;
 	float ndl = saturate(dot(n, sunDir.xyz));
 	float vis = 1.0;
-	if (withShadow && ndl > 0.0 && sunDir.y > 0.01) vis = occluded(hp + n * 0.05, sunDir.xyz, 2000.0) ? 0.0 : 1.0;
+	if (withShadow && ndl > 0.0 && sunDir.y > 0.01 && wxCover() < 0.5) vis = occluded(hp + n * 0.05, sunDir.xyz, 2000.0) ? 0.0 : 1.0;
 	float3 day;
 	if (h.emis > 0.5) day = h.col * (0.80 + 0.20 * saturate(n.y));
 	else day = h.col * (hemiAmb(n) + sunI() * ndl * vis * sunCol());
@@ -4549,7 +4689,7 @@ float3 shadeHit2(RHit h, float3 rd, float3 hp, float u1, float u2)
 	if (sunDir.w > 0.5 || h.emis > 0.5) return shadeHit(h, rd, hp, true);
 	float ndl = saturate(dot(n, sunDir.xyz));
 	float vis = 1.0;
-	if (ndl > 0.0 && sunDir.y > 0.01) vis = occluded(hp + n * 0.05, sunDir.xyz, 2000.0) ? 0.0 : 1.0;
+	if (ndl > 0.0 && sunDir.y > 0.01 && wxCover() < 0.5) vis = occluded(hp + n * 0.05, sunDir.xyz, 2000.0) ? 0.0 : 1.0;
 	float3 d2 = cosHemi(n, u1, u2);
 	float3 o2 = hp + n * 0.05;
 	RHit h2;
@@ -4654,8 +4794,11 @@ float3 houseLight(float3 wp, float3 lq, float3 n)
 }
 
 
-float3 houseFill(float3 col, float3 alb, float3 n, float3 lq)
+// 自宅の室内灯が点いている画素の割合（0〜1）と、点いたときの色（天候・時刻に依存しない固定値）
+float houseRoomLit(float3 lq, float3 n, float3 alb, out float3 tgt)
 {
+	tgt = float3(0.0, 0.0, 0.0);
+	float f = 0.0;
 	[unroll] for (int k = 0; k < 2; k++)
 	{
 		float lv = hlMn[k].w;
@@ -4664,14 +4807,13 @@ float3 houseFill(float3 col, float3 alb, float3 n, float3 lq)
 			float3 lo = hlMn[k].xyz - 0.04, hi = hlMx[k].xyz + 0.04;
 			if (all(lq > lo) && all(lq < hi))
 			{
-				float3 tgt = alb * (0.80 + 0.20 * saturate(n.y)) * float3(1.0, 1.0, 0.96) * hlMx[k].w;
-				col = lerp(col, tgt, saturate(lv));
+				tgt = alb * (0.80 + 0.20 * saturate(n.y)) * float3(1.0, 1.0, 0.96) * hlMx[k].w;
+				f = saturate(lv);
 			}
 		}
 	}
-	return col;
+	return f;
 }
-
 float3 houseGlow(float3 lq)
 {
 	float3 acc = float3(0.0, 0.0, 0.0);
@@ -4684,7 +4826,32 @@ float3 houseGlow(float3 lq)
 }
 
 )HLSL"
-R"HLSL(struct PSOut { float4 c : SV_Target0; float4 a : SV_Target1; };
+R"HLSL(// 近くの車両（250m 以内）を箱として判定する。戻り値は tmax より近い交差の距離、無ければ -1
+float trainBoxT(float3 o, float3 d, float tmax)
+{
+	float best = -1.0;
+	float lim = tmax;
+	[loop] for (int c = 0; c < 32; c++)
+	{
+		if (c >= (int)trN.x) break;
+		const float3 ol = mul(float4(o, 1.0), trInv[c]).xyz;
+		float3 dl = mul(d, (float3x3)trInv[c]);
+		dl = float3(abs(dl.x) < 1e-6 ? 1e-6 : dl.x, abs(dl.y) < 1e-6 ? 1e-6 : dl.y, abs(dl.z) < 1e-6 ? 1e-6 : dl.z);
+		const float3 id = 1.0 / dl;
+		const float3 bmin = float3(-1.8, -0.5, -11.0), bmax = float3(1.8, 4.5, 11.0);
+		const float3 t1 = (bmin - ol) * id, t2 = (bmax - ol) * id;
+		const float3 tmn = min(t1, t2), tmx = max(t1, t2);
+		const float tn = max(max(tmn.x, tmn.y), tmn.z);
+		const float tf = min(min(tmx.x, tmx.y), tmx.z);
+		if (tf >= max(tn, 0.0) && tn < lim)
+		{
+			best = max(tn, 0.0);
+			lim = best;
+		}
+	}
+	return best;
+}
+struct PSOut { float4 c : SV_Target0; float4 a : SV_Target1; };
 PSOut ps(VO i)
 {
 	float3 n = normalize(i.n);
@@ -4824,45 +4991,12 @@ PSOut ps(VO i)
 		else
 		{
 			colNight = alb * (0.05 + 0.04 * saturate(n.y)) * float3(0.55, 0.65, 1.0);
-			if (env.y > 0.01)
-			{
-				float sSum = 0.0;
-				[loop] for (int h = 0; h < 4; h++)
-				{
-					if (spd[h].w < 0.5) continue;
-					float3 hd = spd[h].xyz;
-					float s0 = spotL(sp0[h].xyz, i.wp, n, hd);
-					float s1 = spotL(sp1[h].xyz, i.wp, n, hd);
-					if (rtD.y > 0.5 && rtOn)
-					{
-						if (s0 > 0.01) { float3 L = sp0[h].xyz - P; float dl = length(L); if (occluded(P, L / dl, dl - 0.4)) s0 = 0.0; }
-						if (s1 > 0.01) { float3 L = sp1[h].xyz - P; float dl = length(L); if (occluded(P, L / dl, dl - 0.4)) s1 = 0.0; }
-					}
-					sSum += s0 + s1;
-				}
-				colNight += alb * sSum * float3(1.0, 0.95, 0.80) * env.y;
-				colNight += alb * flashLight(i.wp, n) * float3(1.0, 0.96, 0.85);
-			}
 		}
 	}
 	col = lerp(colNight, colDay, dayF);
-
 	if (interior) col = i.c * (0.80 + 0.20 * saturate(n.y)) * float3(1.0, 1.0, 0.96);
 
-
-	if (hlO.w > 0.5 && !interior && !lampHead && isTrain < 0.5)
-	{
-		if (glass) col += houseGlow(lq);
-		else { col = houseFill(col, alb, n, lq); col += alb * houseLight(i.wp, lq, n); }
-	}
-
-
-	float lampMul = (i.e > 0.5) ? dayF : 1.0;
-	if (!interior && !glass && !water && !lampHead && lampI.x > 0.0)
-		col += alb * lampLight(i.wp, n) * lampMul;
-	if (lampHead) col = float3(1.0, 0.93, 0.72) * 2.4;
-
-
+	// 車両の反射（天候の影響を受ける環境の一部）
 	if (rtB.y > 0.5 && rtOn && isTrain > 0.5 && (i.e < 0.5 || glass))
 	{
 		float3 rn = (dot(n, V) < 0.0) ? -n : n;
@@ -4878,8 +5012,8 @@ PSOut ps(VO i)
 		col = lerp(col, rc, fr);
 	}
 
-
-	if (rtH.x > 0.5 && rtOn && dayF > 0.5 && sunDir.y > 0.05 && !glass)
+	// 太陽光の筋（rtH）
+	if (rtH.x > 0.5 && rtOn && dayF > 0.5 && sunDir.y > 0.05 && !glass && wxCover() < 0.5)
 	{
 		int nv = (int)rtH.x;
 		float Lm = min(camDist, 350.0);
@@ -4895,17 +5029,90 @@ PSOut ps(VO i)
 		col += float3(1.0, 0.90, 0.72) * shf * (1.0 - exp(-Lm * 0.0011)) * phase * 0.20;
 	}
 
+	// ---- 天候・時刻で変わる環境の色（雨の濃淡・稲妻・夜の霧の影響を受ける）----
+	float3 envC = col;
+	if (lampHead) envC = float3(1.0, 0.93, 0.72) * 2.4;   // 前照灯のレンズ（天候・時刻に影響されない）
+	else if (!interior) envC = wxGrade(col) + alb * wxFlashAdd();
 
-	if (!interior)
+	// 自宅の室内灯が点いている部分は、天候・時刻に関係なく固定の色にする
+	float3 homeTgt = float3(0.0, 0.0, 0.0);
+	float homeF = 0.0;
+	if (hlO.w > 0.5 && !interior && !lampHead && !glass && isTrain < 0.5) homeF = houseRoomLit(lq, n, alb, homeTgt);
+	envC = lerp(envC, homeTgt, homeF);
+
+	// 雨で濡れた床（天候の影響を受ける反射）
+	float trRefl = 0.0;
+	if (!interior && !glass && !water && !lampHead && isTrain < 0.5 && i.f > 0.5 && n.y > 0.5)
 	{
-		float fa = (1.0 - exp(-camDist * 0.00028)) * 0.92 * smoothstep(0.0, 0.6, dayF);
-		col = lerp(col, fogCol(-V), fa);
+		const float rainK = wxRain() * (1.0 - rm) * (1.0 - smoothstep(900.0, 1000.0, camDist));
+		const float3 RO = i.wp + ng * 0.05;
+		if (rainK > 0.001 && !occluded(RO, float3(0.0, 1.0, 0.0), 150.0))
+		{
+			const float wet = rainK * (0.55 + 0.45 * saturate(n.y));
+			const float F = 0.10 + 0.90 * pow(1.0 - saturate(dot(n, V)), 5.0);
+			const float3 R0 = reflect(-V, n);
+			const float3 R = normalize(float3(R0.x, max(R0.y, 0.02), R0.z));
+			RHit wh;
+			float3 rc = skyCol(R);
+			const bool hitW = traceRay(RO, R, 1000.0, false, wh);
+			const float tw = hitW ? wh.t : 1000.0;
+			const float tt = trainBoxT(RO, R, tw);
+			if (tt >= 0.0 || (hitW && wh.train > 0.5)) trRefl = 1.0;
+			else if (hitW) rc = shadeHit(wh, R, RO + R * wh.t, false);
+			envC *= lerp(1.0, 0.85, wet);
+			if (trRefl < 0.5) envC = lerp(envC, rc, wet * F);
+			const float gl = pow(saturate(dot(R, sunDir.xyz)), 250.0) * smoothstep(0.0, 0.12, sunDir.y);
+			envC += float3(1.0, 0.95, 0.86) * gl * wet * 1.5;
+		}
 	}
-	col = shoulder(col);
+
+	// 霧（室内灯の点いている部分と前照灯のレンズには掛けない）
+	if (!interior && !lampHead)
+	{
+		float fa = (1.0 - exp(-camDist * 0.00028)) * 0.92 * smoothstep(0.0, 0.6, dayF) * (1.0 - homeF);
+		envC = lerp(envC, fogCol(-V), fa);
+	}
+
+	// ---- 照明: 天候・時刻による変化を受けない。最後に加える（オフは0）----
+	float3 lightAdd = float3(0.0, 0.0, 0.0);
+	if (!interior && !lampHead)
+	{
+		if (env.y > 0.01 && i.e < 0.5)
+		{
+			// 前照灯
+			float sSum = 0.0;
+			[loop] for (int h = 0; h < 4; h++)
+			{
+				if (spd[h].w < 0.5) continue;
+				float3 hd = spd[h].xyz;
+				float s0 = spotL(sp0[h].xyz, i.wp, n, hd);
+				float s1 = spotL(sp1[h].xyz, i.wp, n, hd);
+				if (rtD.y > 0.5 && rtOn)
+				{
+					if (s0 > 0.01) { float3 L = sp0[h].xyz - P; float dl = length(L); if (occluded(P, L / dl, dl - 0.4)) s0 = 0.0; }
+					if (s1 > 0.01) { float3 L = sp1[h].xyz - P; float dl = length(L); if (occluded(P, L / dl, dl - 0.4)) s1 = 0.0; }
+				}
+				sSum += s0 + s1;
+			}
+			lightAdd += alb * sSum * float3(1.0, 0.95, 0.80) * env.y;
+			// 手持ち光源
+			lightAdd += alb * flashLight(i.wp, n) * float3(1.0, 0.96, 0.85);
+		}
+		// 駅の照明（発光扱いの面 i.e > 0.5 には従来どおり当てない）
+		if (!glass && !water && lampI.x > 0.0) lightAdd += alb * lampLight(i.wp, n) * ((i.e > 0.5) ? dayF : 1.0);
+		// 自宅の室内灯
+		if (hlO.w > 0.5 && isTrain < 0.5)
+		{
+			if (glass) lightAdd += houseGlow(lq);
+			else lightAdd += alb * houseLight(i.wp, lq, n);
+		}
+	}
+
+	float3 outC = shoulder(envC + lightAdd);
 
 	PSOut o;
-	o.c = float4(col, (isTrain > 0.5) ? 0.0 : 1.0);
-	o.a = float4(water ? float3(0.9, 0.9, 0.9) : alb, rtOn ? 1.0 : 0.0);
+	o.c = float4(outC, (isTrain > 0.5) ? 0.0 : 1.0);
+	o.a = float4(water ? float3(0.9, 0.9, 0.9) : alb, rtOn ? (trRefl > 0.5 ? 0.75 : 1.0) : (trRefl > 0.5 ? 0.25 : 0.0));
 	return o;
 }
 
@@ -4955,36 +5162,70 @@ float4 psl(VO i) : SV_Target
 		else
 		{
 			colNight = alb * (0.05 + 0.04 * saturate(n.y)) * float3(0.55, 0.65, 1.0);
-			if (env.y > 0.01)
-			{
-				float sSum = 0.0;
-				[loop] for (int h = 0; h < 4; h++)
-				{
-					if (spd[h].w < 0.5) continue;
-					sSum += spotL(sp0[h].xyz, i.wp, n, spd[h].xyz) + spotL(sp1[h].xyz, i.wp, n, spd[h].xyz);
-				}
-				colNight += alb * sSum * float3(1.0, 0.95, 0.80) * env.y;
-				colNight += alb * flashLight(i.wp, n) * float3(1.0, 0.96, 0.85);
-			}
 		}
 	}
 	float3 col = lerp(colNight, colDay, dayF);
 	if (interior) col = i.c * (0.80 + 0.20 * saturate(n.y)) * float3(1.0, 1.0, 0.96);
-	if (hlO.w > 0.5 && !interior && !lampHead && isTrain < 0.5)
+
+	// ---- 天候・時刻で変わる環境の色 ----
+	float3 envC = col;
+	if (lampHead) envC = float3(1.0, 0.93, 0.72) * 2.4;
+	else if (!interior) envC = wxGrade(col) + alb * wxFlashAdd();
+
+	float3 homeTgt = float3(0.0, 0.0, 0.0);
+	float homeF = 0.0;
+	if (hlO.w > 0.5 && !interior && !lampHead && !glass && isTrain < 0.5) homeF = houseRoomLit(lq, n, alb, homeTgt);
+	envC = lerp(envC, homeTgt, homeF);
+
+	// 雨で濡れた床
+	if (!interior && !lampHead)
 	{
-		if (glass) col += houseGlow(lq);
-		else { col = houseFill(col, alb, n, lq); col += alb * houseLight(i.wp, lq, n); }
+		const float wet = wxRain() * (1.0 - rm) * (0.55 + 0.45 * saturate(n.y)) * ((i.f > 0.5 && n.y > 0.5) ? 1.0 : 0.0);
+		if (wet > 0.001 && !water)
+		{
+			const float ndv = saturate(dot(n, V));
+			const float F = 0.10 + 0.90 * pow(1.0 - ndv, 5.0);
+			const float3 R = reflect(-V, n);
+			const float3 Rs = normalize(float3(R.x, max(R.y, 0.03), R.z));
+			envC = lerp(envC, skyCol(Rs) * 0.9, wet * F);
+			const float gl = pow(saturate(dot(R, sunDir.xyz)), 200.0) * smoothstep(0.0, 0.12, sunDir.y);
+			envC += float3(1.0, 0.95, 0.86) * gl * wet * 1.5;
+			envC *= lerp(1.0, 0.85, wet);
+		}
 	}
-	float lampMul = (i.e > 0.5) ? dayF : 1.0;
-	if (!interior && !glass && !water && !lampHead && lampI.x > 0.0) col += alb * lampLight(i.wp, n) * lampMul;
-	if (lampHead) col = float3(1.0, 0.93, 0.72) * 2.4;
-	if (!interior)
+
+	// 霧
+	if (!interior && !lampHead)
 	{
-		float3 clearC = lerp(float3(0.52, 0.72, 0.96), float3(0.01, 0.015, 0.045), nightF);
-		float fa = (1.0 - exp(-camDist * 0.00028)) * 0.92 * smoothstep(0.0, 0.6, dayF);
-		col = lerp(col, clearC, fa);
+		float3 clearC = wxSky(lerp(float3(0.52, 0.72, 0.96), float3(0.01, 0.015, 0.045), nightF));
+		float fa = (1.0 - exp(-camDist * 0.00028)) * 0.92 * smoothstep(0.0, 0.6, dayF) * (1.0 - homeF);
+		envC = lerp(envC, clearC, fa);
 	}
-	return float4(shoulder(col), 1.0);
+
+	// ---- 照明（天候・時刻に依存しない。オフは0）----
+	float3 lightAdd = float3(0.0, 0.0, 0.0);
+	if (!interior && !lampHead)
+	{
+		if (env.y > 0.01 && i.e < 0.5)
+		{
+			float sSum = 0.0;
+			[loop] for (int h = 0; h < 4; h++)
+			{
+				if (spd[h].w < 0.5) continue;
+				sSum += spotL(sp0[h].xyz, i.wp, n, spd[h].xyz) + spotL(sp1[h].xyz, i.wp, n, spd[h].xyz);
+			}
+			lightAdd += alb * sSum * float3(1.0, 0.95, 0.80) * env.y;
+			lightAdd += alb * flashLight(i.wp, n) * float3(1.0, 0.96, 0.85);
+		}
+		if (!glass && !water && lampI.x > 0.0) lightAdd += alb * lampLight(i.wp, n) * ((i.e > 0.5) ? dayF : 1.0);
+		if (hlO.w > 0.5 && isTrain < 0.5)
+		{
+			if (glass) lightAdd += houseGlow(lq);
+			else lightAdd += alb * houseLight(i.wp, lq, n);
+		}
+	}
+
+	return float4(shoulder(envC + lightAdd), 1.0);
 }
 )HLSL"
 R"HLSL(float linZ(float d) { return 450.0 / (3000.0 - d * 2999.85); }
@@ -5060,7 +5301,7 @@ float ssaoAO(int2 ip, float d0, float2 fp)
 	return 1.0 - rtF.y * occ * 0.25 * fade;
 }
 
-// ---- 疑似レイトレーシング（画面内の深度バッファを使った光線追跡）----
+// ---- 画面内の反射（列車の映り込み用）。深度バッファから位置と法線を求め、画面内の色を光線追跡する ----
 float3 pzWorldAt(int2 pix)
 {
 	float2 ndc = float2((pix.x + 0.5) * rtC.y * 2.0 - 1.0, 1.0 - (pix.y + 0.5) * rtC.z * 2.0);
@@ -5093,29 +5334,21 @@ float3 pzNormal(int2 ip, float3 p0)
 	if (dot(n, camPos.xyz - p0) < 0.0) n = -n;
 	return n;
 }
-float pzShadow(float3 P, float3 L)
-{
-	[loop] for (int k = 0; k < 20; k++)
-	{
-		float3 q = P + L * (0.2 + 0.9 * (float)k);
-		int2 pix; float zv;
-		if (!pzToPix(q, pix, zv)) return 0.0;
-		float gap = zv - linZ(gDepth.Load(pix, 0));
-		if (gap > 0.1 && gap < 2.5) return 1.0;
-	}
-	return 0.0;
-}
 float4 pzReflect(float3 P, float3 R)
 {
+	// 画面内の反射の光線を 250m まで進める。歩幅は距離の 10%（遠くほど大きい）。
+	// 面の裏側に入ったかの判定は、その歩幅の 1.2 倍（最低 1.5m）以内にする（薄い列車を飛び越えないように）。
 	float t = 0.3;
-	[loop] for (int k = 0; k < 24; k++)
+	[loop] for (int k = 0; k < 72; k++)
 	{
+		if (t > 250.0) break;
 		float3 q = P + R * t;
 		int2 pix; float zv;
 		if (!pzToPix(q, pix, zv)) break;
+		const float stp = t * 0.1;
 		float gap = zv - linZ(gDepth.Load(pix, 0));
-		if (gap > 0.0 && gap < 1.5) return float4(gColor.Load(int3(pix, 0)).rgb, 1.0);
-		t *= 1.17;
+		if (gap > 0.0 && gap < max(1.5, stp * 1.2)) return float4(gColor.Load(int3(pix, 0)).rgb, 1.0);
+		t += stp;
 	}
 	return float4(0.0, 0.0, 0.0, 0.0);
 }
@@ -5163,31 +5396,30 @@ float4 pps(float4 pos : SV_Position) : SV_Target
 		{
 			float4 wf = mul(float4(ndc, 1.0, 1.0), invVp);
 			float3 sdir = normalize(wf.xyz / wf.w - camPos.xyz);
-			float3 clearC = lerp(float3(0.52, 0.72, 0.96), float3(0.01, 0.015, 0.045), sunDir.w);
+			float3 clearC = wxSkyBase(lerp(float3(0.52, 0.72, 0.96), float3(0.01, 0.015, 0.045), sunDir.w));
 			col += sf * (skyFull(sdir) - clearC);
 		}
 	}
 	if (dep0 < 0.99999 && rtF.y > 0.01) col *= ssaoAO(ip, dep0, pos.xy);
-	if (rtH.z > 0.5 && dep0 < 0.99999)
+	// 雨: ps で「列車が映る」とマークした濡れた床だけ、画面内の反射で列車を映す（それ以外の反射は ps で処理済み）
+	if (wxRain() > 0.0 && dep0 < 0.99999)
 	{
-		const float3 P = pzWorldAt(ip);
-		const float3 N = pzNormal(ip, P);
-		const float3 Vd = normalize(P - camPos.xyz);
-		const float sunK = saturate(sunDir.y * 6.0) * saturate(1.0 - env.x);
-		if (sunK > 0.001)
+		const float ta = gAlb.Load(int3(ip, 0)).a;
+		if (abs(ta - 0.25) < 0.05 || abs(ta - 0.75) < 0.05)
 		{
-			const float ndl = saturate(dot(N, sunDir.xyz));
-			if (ndl > 0.0) col *= 1.0 - 0.55 * ndl * sunK * pzShadow(P + N * 0.1, sunDir.xyz);
-		}
-		if (c0.a > 0.5)
-		{
-			const float4 rf = pzReflect(P + N * 0.1, reflect(Vd, N));
-			const float F = 0.04 + 0.96 * pow(1.0 - saturate(dot(N, -Vd)), 5.0);
-			col = lerp(col, rf.rgb, rf.a * F * 0.6);
+			const float3 P = pzWorldAt(ip);
+			const float3 N = pzNormal(ip, P);
+			const float3 Vd = normalize(P - camPos.xyz);
+			const float3 R0 = reflect(Vd, N);
+			const float3 R = normalize(float3(R0.x, max(R0.y, 0.02), R0.z));
+			const float fade = 1.0 - smoothstep(900.0, 1000.0, length(P - camPos.xyz));
+			const float wet = wxRain() * fade * (0.55 + 0.45 * saturate(N.y));
+			const float F = 0.10 + 0.90 * pow(1.0 - saturate(dot(N, -Vd)), 5.0);
+			const float4 rf = pzReflect(P + N * 0.1, R0);
+			const float3 rc = (rf.a > 0.5) ? rf.rgb : skyFull(R);
+			col = lerp(col, rc, wet * F);
 		}
 	}
-
-
 	if (rtF.w > 0.01)
 	{
 		float rs = 1.0 / (rtC.z * 720.0);
@@ -5326,9 +5558,6 @@ static const GfxParam GFX[7] = {
 	{ 5, 0.004f, 5, 3.0f, 8, 1, 3000, 1, 1, 1, 1,   4, 1.5f,  0.00f, 0.50f, 1, 2, 3, 2, 4, 0 },
 	{ 6, 0.003f, 6, 3.5f, 6, 1, 3000, 1, 1, 1, 1,   4, 1.4f,  0.00f, 0.55f, 1, 2, 3, 2, 6, 1 },
 };
-// 疑似レイトレーシング: BVHの光線追跡は行わず、画面内の深度と色から影と反射を光線追跡する
-static const GfxParam GFX_PSEUDO = { 0, 0.000f, 0, 0.0f, 0, 0, 0, 1, 1, 2, 1, 0, 0.0f, 0.40f, 0.35f, 1, 2, 3, 2, 0, 0 };
-static bool g_pseudoRT = false;
 static int  g_gfx = 0;
 static bool g_hwRT = false;
 static bool g_swGpu = false;
@@ -5359,6 +5588,8 @@ static float S = 1.0f;
 static std::string g_shaderErr;
 static std::mutex g_errMtx;
 static void addErr(const std::string& s) { std::lock_guard<std::mutex> lk(g_errMtx); g_shaderErr += s; }
+static std::string g_initErr;   // 初期化（デバイス・ルートシグネチャ・PSO など）が失敗した箇所と HRESULT
+static void initErr(const char* what, HRESULT hr) { char b[256]; sprintf_s(b, "[init] %s: HRESULT 0x%08X\n", what, (unsigned)hr); std::lock_guard<std::mutex> lk(g_errMtx); g_initErr += b; }
 static const float SKY_DAY[4] = { 0.52f, 0.72f, 0.96f, 1 };
 
 struct Mesh { ID3D12Resource* res = nullptr; D3D12_VERTEX_BUFFER_VIEW vbv{}; UINT start = 0, n = 0; };
@@ -5375,6 +5606,8 @@ struct FrameCB {
 	float rtA[4], rtB[4], rtC[4], rtD[4], rtE[4], rtF[4], rtG[4], rtH[4];
 	uint32_t roots[4], triBase[4], carType[4];
 	M4 carW[4], carInv[4];
+	M4 trInv[32];
+	float trN[4];
 	float lampP[LAMP_HW_MAX][4];
 	float lampI[4];
 	float flA[4], flB[4], flC[4];
@@ -5715,9 +5948,10 @@ static ID3D12RootSignature* makeRS(bool scene) {
 	D3D12_ROOT_SIGNATURE_DESC d{}; d.NumParameters = 3; d.pParameters = p; d.NumStaticSamplers = 1; d.pStaticSamplers = &ss;
 	d.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 	ID3DBlob* blob = nullptr, * err = nullptr;
-	if (FAILED(D3D12SerializeRootSignature(&d, D3D_ROOT_SIGNATURE_VERSION_1, &blob, &err))) { if (err) err->Release(); return nullptr; }
+	if (FAILED(D3D12SerializeRootSignature(&d, D3D_ROOT_SIGNATURE_VERSION_1, &blob, &err))) { if (err) err->Release(); initErr("D3D12SerializeRootSignature", E_FAIL); return nullptr; }
 	ID3D12RootSignature* rs = nullptr;
-	g_dev->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rs));
+	const HRESULT hrRS = g_dev->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rs));
+	if (FAILED(hrRS)) initErr("CreateRootSignature", hrRS);
 	blob->Release();
 	return rs;
 }
@@ -5758,16 +5992,18 @@ static ID3D12PipelineState* makePSO(ID3D12RootSignature* rs, const Bytes& vs, co
 	d.DSVFormat = depth != DP_NONE ? DXGI_FORMAT_D32_FLOAT : DXGI_FORMAT_UNKNOWN;
 	d.SampleDesc.Count = samples;
 	ID3D12PipelineState* pso = nullptr;
-	if (FAILED(g_dev->CreateGraphicsPipelineState(&d, IID_PPV_ARGS(&pso)))) return nullptr;
+	const HRESULT hrP = g_dev->CreateGraphicsPipelineState(&d, IID_PPV_ARGS(&pso));
+	if (FAILED(hrP)) { char w[200]; sprintf_s(w, "CreateGraphicsPipelineState(blend=%d depth=%d samples=%u elems=%u)", blend, depth, samples, nel); initErr(w, hrP); return nullptr; }
 	return pso;
 }
 
 
-static const D3D12_INPUT_ELEMENT_DESC kElScene[4] = {
+static const D3D12_INPUT_ELEMENT_DESC kElScene[5] = {
 	{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 	{ "NORMAL",   0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 	{ "COLOR",    0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 24, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 	{ "TEXCOORD", 0, DXGI_FORMAT_R32_FLOAT,       0, 36, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+	{ "TEXCOORD", 1, DXGI_FORMAT_R32_FLOAT,       0, 40, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 };
 static const D3D12_INPUT_ELEMENT_DESC kElHud[2] = {
 	{ "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT,       0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
@@ -5781,8 +6017,8 @@ static std::future<ID3D12PipelineState*> asyncPSO(ID3D12RootSignature* rs, const
 static bool createLitePSOs() {
 	auto f4 = asyncPSO(g_rsPost, g_bHVS, &g_bHPS, kElHud, 2, BL_ALPHA, DP_NONE, 1, 1);
 	auto f5 = asyncPSO(g_rsPost, g_bOVS, &g_bOPS, nullptr, 0, BL_PRE, DP_NONE, 1, 1);
-	auto f7 = asyncPSO(g_rsScene, g_bVS, &g_bPSL, kElScene, 4, BL_NONE, DP_LE_WRITE, 4, 1);
-	auto f8 = asyncPSO(g_rsScene, g_bVS, &g_bPSL, kElScene, 4, BL_GLASS, DP_LT_NOWRITE, 4, 1);
+	auto f7 = asyncPSO(g_rsScene, g_bVS, &g_bPSL, kElScene, 5, BL_NONE, DP_LE_WRITE, 4, 1);
+	auto f8 = asyncPSO(g_rsScene, g_bVS, &g_bPSL, kElScene, 5, BL_GLASS, DP_LT_NOWRITE, 4, 1);
 	relPSO(g_psoHud); relPSO(g_psoOv); relPSO(g_psoSceneL); relPSO(g_psoGlassL);
 	g_psoHud = f4.get(); g_psoOv = f5.get(); g_psoSceneL = f7.get(); g_psoGlassL = f8.get();
 	return g_psoHud && g_psoOv && g_psoSceneL && g_psoGlassL;
@@ -5790,7 +6026,7 @@ static bool createLitePSOs() {
 // ============================================================================
 // 「最低」以降のグラフィックレベル用シェーダーを、起動後にバックグラウンドで読み込む（コンパイル + PSO作成）。
 //  ・ワーカースレッドは「ステージング領域 g_bg」にしか書き込まない。ゲームが使っている g_pso* や g_useDXR 等には一切触れない
-//  ・段階1（疑似RTに必要な ps / pps と PSO）が終わった時点で疑似RTを使える。段階2（dn パス）は後から差し替える
+//  ・段階1（SW組の ps / pps と PSO）が終わった時点で SW-RT のレベルを使える。段階2（dn パス）は後から差し替える
 //  ・段階ごとに完成した PSO の組（g_setSW / g_setHW）を、フレーム毎に選んで使うだけなので、切り替えは一瞬
 // ============================================================================
 enum { BG_IDLE, BG_RUNNING, BG_DONE_OK, BG_DONE_FAIL };
@@ -5798,19 +6034,18 @@ static std::atomic<int>  g_bgState{ BG_IDLE };
 static std::atomic<bool> g_bgCancel{ false };
 static std::thread g_bgThread;
 struct BgShaders {
-	Bytes vs, ovs, ps, pp, dn;        // 段階1・2: DXBC（SW / 疑似RT 用）
+	Bytes vs, ovs, ps, pp, dn;        // 段階1・2: DXBC（SW-RT 用）
 	Bytes hps, hpp, hdn;              // 段階3: DXIL（HW RT 用）
 };
 static BgShaders g_bg;
 
-// 描画に使う PSO の組。SW組（疑似RT・SW-RT のレベル、DXBC）と HW組（HW-RT のレベル、DXIL）を別々に持つ
+// 描画に使う PSO の組。SW組（SW-RT のレベル、DXBC）と HW組（HW-RT のレベル、DXIL）を別々に持つ
 struct PsoSet { ID3D12PipelineState* depth = nullptr, * scene = nullptr, * glass = nullptr, * post = nullptr, * dn = nullptr; };
 static PsoSet g_setSW, g_setHW;   // ワーカーが書き込んでから、対応するフラグを立てる（メインスレッドは、フラグを見てから読む）
 
 // 読み込み中（ワーカー実行中、または完了したがまだメインスレッドで回収していない）か
 static bool shaderLoading() { return g_bgThread.joinable(); }
 
-static std::atomic<bool> g_bgPseudoReady{ false };   // 段階1 完了: 疑似RTが使える
 static std::atomic<bool> g_bgSwDone{ false };        // 段階2 完了: SW-RT のレベルが使える（dn が作れなくても完了扱い）
 static std::atomic<bool> g_bgHwDone{ false };        // 段階3 完了: HW-RT のレベルが使える
 static std::atomic<bool> g_bgHwFailed{ false };      // 段階3 失敗: HW-RT を諦めた（SW-RT で続ける）
@@ -5818,7 +6053,7 @@ static bool g_bgHwFailApplied = false;               // 段階3の失敗をメ�
 
 static void relSet(PsoSet& s) { relPSO(s.depth); relPSO(s.scene); relPSO(s.glass); relPSO(s.post); relPSO(s.dn); }
 
-// 段階1: 疑似RT（最優先）。DXBC のみ（DXC が無くても動く）
+// 段階1: SW組（最優先）。DXBC のみ（DXC が無くても動く）
 // 段階2: SW-RT のぼかし・グロー（dns, DXBC）
 // 段階3: HW-RT（DXIL）。HW-RT の GPU でだけ行い、失敗したら SW-RT で続ける
 static void bgLoadWorker() {
@@ -5833,19 +6068,18 @@ static void bgLoadWorker() {
 			});
 		};
 
-	// ---- 段階1（疑似RT）----
+	// ---- 段階1（SW組）----
 	const ShJob sw1[4] = { { kShader, "vs", "vs", &b.vs },{ kHudShader, "ovs", "vs", &b.ovs },
 		{ kShader, "ps", "ps", &b.ps },{ kShader, "pps", "ps", &b.pp } };
 	if (!compileJobs(sw1, 4, false, true) || g_bgCancel.load()) { g_bgState.store(BG_DONE_FAIL); return; }
 	{
-		auto f0 = mk(g_rsScene, b.vs, nullptr, kElScene, 4, BL_MASK0, DP_LT_WRITE, 4, 2);
-		auto f1 = mk(g_rsScene, b.vs, &b.ps, kElScene, 4, BL_NONE, DP_LE_WRITE, 4, 2);
-		auto f2 = mk(g_rsScene, b.vs, &b.ps, kElScene, 4, BL_GLASS, DP_LT_NOWRITE, 4, 2);
+		auto f0 = mk(g_rsScene, b.vs, nullptr, kElScene, 5, BL_MASK0, DP_LT_WRITE, 4, 2);
+		auto f1 = mk(g_rsScene, b.vs, &b.ps, kElScene, 5, BL_NONE, DP_LE_WRITE, 4, 2);
+		auto f2 = mk(g_rsScene, b.vs, &b.ps, kElScene, 5, BL_GLASS, DP_LT_NOWRITE, 4, 2);
 		auto f3 = mk(g_rsPost, b.ovs, &b.pp, nullptr, 0, BL_NONE, DP_NONE, 1, 1);
 		g_setSW.depth = f0.get(); g_setSW.scene = f1.get(); g_setSW.glass = f2.get(); g_setSW.post = f3.get();
 	}
 	if (!(g_setSW.depth && g_setSW.scene && g_setSW.glass && g_setSW.post)) { g_bgState.store(BG_DONE_FAIL); return; }
-	g_bgPseudoReady.store(true);
 
 	// ---- 段階2（SW-RT のぼかし・グロー）----
 	const ShJob dn1[1] = { { kShader, "dns", "ps", &b.dn } };
@@ -5859,9 +6093,9 @@ static void bgLoadWorker() {
 	const ShJob hw3[3] = { { kShader, "ps", "ps", &b.hps },{ kShader, "pps", "ps", &b.hpp },{ kShader, "dns", "ps", &b.hdn } };
 	bool ok = compileJobs(hw3, 3, true, true) && !g_bgCancel.load();
 	if (ok) {
-		auto h0 = mk(g_rsScene, g_bVS, nullptr, kElScene, 4, BL_MASK0, DP_LT_WRITE, 4, 2);
-		auto h1 = mk(g_rsScene, g_bVS, &b.hps, kElScene, 4, BL_NONE, DP_LE_WRITE, 4, 2);
-		auto h2 = mk(g_rsScene, g_bVS, &b.hps, kElScene, 4, BL_GLASS, DP_LT_NOWRITE, 4, 2);
+		auto h0 = mk(g_rsScene, g_bVS, nullptr, kElScene, 5, BL_MASK0, DP_LT_WRITE, 4, 2);
+		auto h1 = mk(g_rsScene, g_bVS, &b.hps, kElScene, 5, BL_NONE, DP_LE_WRITE, 4, 2);
+		auto h2 = mk(g_rsScene, g_bVS, &b.hps, kElScene, 5, BL_GLASS, DP_LT_NOWRITE, 4, 2);
 		auto h3 = mk(g_rsPost, g_bOVS, &b.hpp, nullptr, 0, BL_NONE, DP_NONE, 1, 1);
 		auto h4 = mk(g_rsPost, g_bOVS, &b.hdn, nullptr, 0, BL_NONE, DP_NONE, 1, 1);
 		g_setHW.depth = h0.get(); g_setHW.scene = h1.get(); g_setHW.glass = h2.get(); g_setHW.post = h3.get(); g_setHW.dn = h4.get();
@@ -5885,7 +6119,7 @@ static void pollShaderLoad() {
 	}
 	if (!g_bgThread.joinable() || g_bgState.load() == BG_RUNNING) return;
 	g_bgThread.join();
-	if (g_bgState.load() != BG_DONE_OK) {   // 段階1が失敗した。疑似RT・レベルは使えない
+	if (g_bgState.load() != BG_DONE_OK) {   // 段階1が失敗した。SW-RT のレベルは使えない
 		g_heavyFailed = true;
 		std::string e; { std::lock_guard<std::mutex> lk(g_errMtx); e = g_shaderErr; }
 		OutputDebugStringA(("バックグラウンドのシェーダー読み込みに失敗しました\n" + e).c_str());
@@ -6109,11 +6343,12 @@ static void updateTLAS(const M4* cw, const uint32_t* types, int nCars) {
 static bool initD3D(HWND hwnd) {
 	g_hwnd = hwnd;
 	IDXGIFactory4* fac = nullptr;
-	if (FAILED(CreateDXGIFactory2(0, IID_PPV_ARGS(&fac)))) return false;
+	if (FAILED(CreateDXGIFactory2(0, IID_PPV_ARGS(&fac)))) { initErr("CreateDXGIFactory2", E_FAIL); return false; }
 	auto tryAdapter = [&](IDXGIAdapter1* a) {
 		DXGI_ADAPTER_DESC1 ad; a->GetDesc1(&ad);
 		if (ad.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) return false;
-		if (FAILED(D3D12CreateDevice(a, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_dev)))) return false;
+		const HRESULT hrD = D3D12CreateDevice(a, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_dev));
+		if (FAILED(hrD)) { initErr("D3D12CreateDevice (ハードウェアアダプター)", hrD); return false; }
 		g_gpuName = ad.Description; return true;
 		};
 	IDXGIFactory6* f6 = nullptr;
@@ -6134,7 +6369,7 @@ static bool initD3D(HWND hwnd) {
 		IDXGIAdapter* warp = nullptr;
 		if (SUCCEEDED(fac->EnumWarpAdapter(IID_PPV_ARGS(&warp)))) { if (SUCCEEDED(D3D12CreateDevice(warp, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_dev)))) { g_gpuName = L"WARP (ソフトウェア)"; g_swGpu = true; } warp->Release(); }
 	}
-	if (!g_dev) return false;
+	if (!g_dev) { initErr("利用できる D3D12 デバイスがありません", E_FAIL); return false; }
 
 
 	bool tier11 = false, sm65 = false;
@@ -6143,7 +6378,8 @@ static bool initD3D(HWND hwnd) {
 	g_dev->QueryInterface(IID_PPV_ARGS(&g_dev5));
 
 	D3D12_COMMAND_QUEUE_DESC qd{}; qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-	if (FAILED(g_dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_q)))) return false;
+	const HRESULT hrQ = g_dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_q));
+	if (FAILED(hrQ)) { initErr("CreateCommandQueue", hrQ); return false; }
 	g_dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_alloc));
 	g_dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_alloc, nullptr, IID_PPV_ARGS(&g_cl));
 	g_cl->QueryInterface(IID_PPV_ARGS(&g_cl4));
@@ -6159,9 +6395,9 @@ static bool initD3D(HWND hwnd) {
 		if (wantDXR) {
 			MessageBoxA(nullptr, ("ハードウェアRT用シェーダーのコンパイルに失敗したため、ソフトウェアRTに切り替えます。\n\n" + g_shaderErr.substr(0, 1800)).c_str(), "TrainSim", MB_OK | MB_ICONWARNING);
 			g_shaderErr.clear(); g_useDXC = g_useDXR = false; g_rtNote = L"HW RT: シェーダーコンパイル失敗 (ソフトウェアBVHで動作)";
-			if (!compileLite()) return false;
+			if (!compileLite()) { initErr("compileLite（ソフトウェアRT用）", E_FAIL); return false; }
 		}
-		else return false;
+		else { initErr("compileLite", E_FAIL); return false; }
 	}
 	if (g_useDXR) g_rtNote = L"HW RT: 有効 (DXR 1.1)";
 	g_hwRT = g_useDXR;
@@ -6172,7 +6408,8 @@ static bool initD3D(HWND hwnd) {
 		DXGI_SWAP_CHAIN_DESC1 sd{}; sd.Width = std::max<LONG>(rc.right, 1); sd.Height = std::max<LONG>(rc.bottom, 1); sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 		sd.SampleDesc.Count = 1; sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sd.BufferCount = BB_COUNT; sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 		IDXGISwapChain1* sc1 = nullptr;
-		if (FAILED(fac->CreateSwapChainForHwnd(g_q, hwnd, &sd, nullptr, nullptr, &sc1))) return false;
+		const HRESULT hrS = fac->CreateSwapChainForHwnd(g_q, hwnd, &sd, nullptr, nullptr, &sc1);
+		if (FAILED(hrS)) { initErr("CreateSwapChainForHwnd", hrS); return false; }
 		sc1->QueryInterface(IID_PPV_ARGS(&g_sc)); sc1->Release();
 		fac->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
 	}
@@ -6187,8 +6424,8 @@ static bool initD3D(HWND hwnd) {
 	g_srvInc = g_dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
 	g_rsScene = makeRS(true); g_rsPost = makeRS(false);
-	if (!g_rsScene || !g_rsPost) return false;
-	if (!createLitePSOs()) return false;   // 「最低」以降用の PSO は、起動後にバックグラウンドで作る (startShaderLoad)
+	if (!g_rsScene || !g_rsPost) { initErr("ルートシグネチャ（makeRS）", E_FAIL); return false; }
+	if (!createLitePSOs()) { initErr("起動時の PSO（HUD・オフ描画）", E_FAIL); return false; }   // 「最低」以降用の PSO は、起動後にバックグラウンドで作る (startShaderLoad)
 
 	g_cbUp = createBuf(65536, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
 	{ void* p = nullptr; g_cbUp->Map(0, nullptr, &p); g_cbPtr = (UINT8*)p; }
@@ -6204,7 +6441,7 @@ struct HV { float x, y; Col c; };
 struct TItem { std::wstring s; int x, y, font; COLORREF col; UINT align; };
 static std::vector<HV> g_hv;
 static std::vector<TItem> g_tx;
-static float g_menuR[11][4] = {};
+static float g_menuR[13][4] = {};
 static float g_respR[4] = {};
 static bool  g_respHover = false;
 
@@ -6255,9 +6492,11 @@ struct HudInfo {
 	int rev = 1;
 	float tod = 15.0f; bool todFrozen = false;
 	int menuSel = 0;
-	int gfx = 0; bool hwRT = false, swGpu = false; bool pseudo = false; bool pseudoUnlocked = false, rtUnlocked = false; std::wstring gpu, rtNote;
+	int gfx = 0; bool hwRT = false, swGpu = false; bool rtUnlocked = false; std::wstring gpu, rtNote;
 	bool shaderLoading = false, shaderFailed = false;   // シェーダーをバックグラウンドで読み込み中 / 読み込みに失敗
 	bool mouseMode = false;
+	bool lightsOn = true;
+	int wx = 0; bool wxFrozen = false; float rainT = 0.0f;   // 天候
 	bool cabView = false;
 	bool driving = false;
 	int hp = 1000;
@@ -6270,6 +6509,33 @@ struct HudInfo {
 	std::vector<std::wstring> info; float infoT = 0.0f;
 };
 
+// ---- 天候（エクスペリエンス・アップデート）----
+static const int WX_CLEAR = 0, WX_CLOUDY = 1, WX_RAIN = 2, WX_STORM = 3;
+static const wchar_t* WX_NAME[4] = { L"晴", L"曇り", L"雨", L"雷雨" };
+static int   g_wx = WX_CLEAR;
+static bool  g_wxFrozen = false;
+static float g_flashT = 0.0f, g_nextFlash = 4.0f, g_flashAmp = 0.0f;
+static std::mt19937 g_wxRng((unsigned)std::random_device{}());
+static int rollWeather() {   // 晴 40 / 曇り 30 / 雨 20 / 雷雨 10
+	std::uniform_int_distribution<int> d(0, 99);
+	const int r = d(g_wxRng);
+	return r < 40 ? WX_CLEAR : (r < 70 ? WX_CLOUDY : (r < 90 ? WX_RAIN : WX_STORM));
+}
+static void setWx(int w) { g_wx = w; g_flashT = 0.0f; g_nextFlash = 4.0f; }
+// 空の基準色（CPU側。シェーダーの wxSkyBase と同じ計算。稲妻は含まない）
+static V3 wxSkyColCpu(V3 c, float nf, int wx) {
+	const float cv = (wx == 0) ? 0.0f : (wx == 1 ? 0.7f : (wx == 2 ? 0.9f : 1.0f));
+	const float st = (wx == 3) ? 1.0f : 0.0f;
+	float lum = c.x * 0.3f + c.y * 0.59f + c.z * 0.11f;
+	c = { c.x + (lum * 0.95f - c.x) * cv * 0.5f, c.y + (lum * 0.97f - c.y) * cv * 0.5f, c.z + (lum - c.z) * cv * 0.5f };
+	const float kDay = (1.0f - 0.12f * cv) * (1.0f + (0.42f - 1.0f) * st);
+	const float kNight = 1.0f + 0.5f * st;
+	const float k = kDay + (kNight - kDay) * nf;
+	c = { c.x * k, c.y * k, c.z * k };
+	lum = c.x * 0.3f + c.y * 0.59f + c.z * 0.11f;
+	const float t2 = st * 0.22f;
+	return { c.x + (lum * 0.86f - c.x) * t2, c.y + (lum * 0.92f - c.y) * t2, c.z + (lum * 1.06f - c.z) * t2 };
+}
 static void buildHud(const HudInfo& in) {
 	g_hv.clear(); g_tx.clear();
 	const float W = (float)g_w, H = (float)g_h;
@@ -6483,7 +6749,7 @@ static void buildHud(const HudInfo& in) {
 	}
 
 	if (in.pause) {
-		float pw = 520 * S, ph = 572 * S, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
+		float pw = 520 * S, ph = 660 * S, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
 		hRect(x0, y0, x0 + pw, y0 + ph, Col{ 0.02f, 0.03f, 0.06f, 0.85f });
 		hText(L"一時停止中", W / 2, y0 + 12 * S, 2, cWhite, TA_CENTER);
 		hText(L"SilkHat 3D WalkingSimulator Ver.26.11.26", W / 2, y0 + 44 * S, 0, RGB(65, 105, 225), TA_CENTER);
@@ -6507,14 +6773,14 @@ static void buildHud(const HudInfo& in) {
 			const bool off = dis || locked;
 			float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 172 * S + j * 31 * S + (j >= 1 ? 22 * S : 0.0f), by1 = by0 + 27 * S;   // 「オフ」の下に注意書きの行ぶん空ける
 			g_menuR[k][0] = bx0; g_menuR[k][1] = by0; g_menuR[k][2] = bx1; g_menuR[k][3] = by1;
-			bool sel = (in.menuSel == k) && !off, active = (in.gfx == j) && !in.pseudo;
+			bool sel = (in.menuSel == k) && !off, active = (in.gfx == j);
 			hRect(bx0, by0, bx1, by1, off ? Col{ 0.25f, 0.25f, 0.27f, 0.15f } : sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
 			if (j >= 1 && in.shaderFailed) swprintf_s(buf, L"× %s（シェーダーの読み込みに失敗したため選択不可）", GFX_NAME[j]);
 			else if (dis) swprintf_s(buf, (j == 4) ? L"× %s（Direct3D 12 非対応GPUのため選択不可）" : L"× %s（RTコア非搭載のため選択不可）", GFX_NAME[j]);
 			else if (locked) swprintf_s(buf, L"× %s（読み込み中のため選択不可）", GFX_NAME[j]);
 			else swprintf_s(buf, L"%s %s%s", active ? L"●" : L"○", GFX_NAME[j], j == 0 ? L"（既定・シェーダー処理なし）" : L"");
 			hText(buf, W / 2, by0 + (off ? 6 : 4) * S, off ? 0 : 1, off ? RGB(110, 110, 110) : cWhite, TA_CENTER);
-			if (j == 0) hText(in.shaderFailed ? L"シェーダーの読み込みに失敗しました" : !in.pseudoUnlocked ? L"疑似レイトレーシング用のシェーダーを読み込み中です" : !in.rtUnlocked ? L"RT用のシェーダーを読み込み中です。完了すると「最低」以降を選べます" : L"レイトレーシングをオンにすると、読み込み中に短時間フリーズすることがあります。", W / 2, by1 + 4 * S, 0, RGB(255, 200, 90), TA_CENTER);
+			if (j == 0) hText(in.shaderFailed ? L"シェーダーの読み込みに失敗しました" : !in.rtUnlocked ? L"RT用のシェーダーを読み込み中です。完了すると「最低」以降を選べます" : L"レイトレーシングをオンにすると、読み込み中に短時間フリーズすることがあります。", W / 2, by1 + 4 * S, 0, RGB(255, 200, 90), TA_CENTER);
 		}
 		hText(L"視点操作（追従・一人称視点）", W / 2, y0 + 420 * S, 0, cGray, TA_CENTER);
 		{
@@ -6526,20 +6792,37 @@ static void buildHud(const HudInfo& in) {
 			swprintf_s(buf, L"%s マウスモード: %s", in.mouseMode ? L"●" : L"○", in.mouseMode ? L"ON（マウスで視点移動）" : L"OFF（I/J/K/Lキーで視点移動）");
 			hText(buf, W / 2, by0 + 4 * S, 1, cWhite, TA_CENTER);
 		}
-		{   // 疑似レイトレーシングのボタン
+		hText(L"天候（時刻と同じく変更・固定できます）", W / 2, y0 + 472 * S, 0, cGray, TA_CENTER);
+		{
 			const int k = 10;
-			const bool pdis = in.shaderFailed || !in.pseudoUnlocked;
-			float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 472 * S, by1 = by0 + 27 * S;
+			const float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 492 * S, by1 = by0 + 27 * S;
 			g_menuR[k][0] = bx0; g_menuR[k][1] = by0; g_menuR[k][2] = bx1; g_menuR[k][3] = by1;
-			bool sel = (in.menuSel == k) && !pdis;
-			hRect(bx0, by0, bx1, by1, pdis ? Col{ 0.25f, 0.25f, 0.27f, 0.15f } : sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
-			if (pdis) swprintf_s(buf, in.shaderFailed ? L"× 疑似レイトレーシング（読み込み失敗のため選択不可）" : L"× 疑似レイトレーシング（読み込み中のため選択不可）");
-			else swprintf_s(buf, L"%s 疑似レイトレーシング: %s", in.pseudo ? L"●" : L"○", in.pseudo ? L"ON（画面内の光線追跡）" : L"OFF");
-			hText(buf, W / 2, by0 + (pdis ? 6 : 4) * S, pdis ? 0 : 1, pdis ? RGB(110, 110, 110) : cWhite, TA_CENTER);
+			const bool sel = (in.menuSel == k);
+			hRect(bx0, by0, bx1, by1, sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
+			swprintf_s(buf, L"◀   天候  %s   ▶", WX_NAME[in.wx]);
+			hText(buf, W / 2, by0 + 5 * S, 1, cWhite, TA_CENTER);
+		}
+		{
+			const int k = 11;
+			const float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 524 * S, by1 = by0 + 27 * S;
+			g_menuR[k][0] = bx0; g_menuR[k][1] = by0; g_menuR[k][2] = bx1; g_menuR[k][3] = by1;
+			const bool sel = (in.menuSel == k);
+			hRect(bx0, by0, bx1, by1, sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
+			swprintf_s(buf, L"%s 天候のフリーズ: %s", in.wxFrozen ? L"●" : L"○", in.wxFrozen ? L"ON（天候が変わりません）" : L"OFF（0:00・日付の変化で天候が変わります）");
+			hText(buf, W / 2, by0 + 5 * S, 1, cWhite, TA_CENTER);
+		}
+		{
+			const int k = 12;
+			const float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 556 * S, by1 = by0 + 27 * S;
+			g_menuR[k][0] = bx0; g_menuR[k][1] = by0; g_menuR[k][2] = bx1; g_menuR[k][3] = by1;
+			const bool sel = (in.menuSel == k);
+			hRect(bx0, by0, bx1, by1, sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
+			swprintf_s(buf, L"%s 照明（前照灯・手持ち・駅）: %s", in.lightsOn ? L"●" : L"○", in.lightsOn ? L"オン" : L"オフ");
+			hText(buf, W / 2, by0 + 5 * S, 1, cWhite, TA_CENTER);
 		}
 		hText((L"GPU: " + in.gpu).c_str(), W / 2, y0 + ph - 68 * S, 0, cGray, TA_CENTER);
 		hText(in.rtNote.c_str(), W / 2, y0 + ph - 50 * S, 0, cGray, TA_CENTER);
-		hText(L"↑↓:選択  ←→:時刻を30分ずつ  Enter/クリック:決定(時刻は朝→昼→夕→夜)  Esc:再開", W / 2, y0 + ph - 28 * S, 0, cGray, TA_CENTER);
+		hText(L"↑↓:選択  ←→:時刻を30分ずつ・天候を変更  Enter/クリック:決定(時刻は朝→昼→夕→夜)  Esc:再開", W / 2, y0 + ph - 28 * S, 0, cGray, TA_CENTER);
 	}
 }
 
@@ -6550,6 +6833,7 @@ static bool g_quit = false, g_pause = false;
 static bool g_driverSeat = false;
 static bool g_dead = false;
 static bool g_respawnReq = false;
+static bool g_homeReq = false;   // R: 運転席以外では自宅のベッド横へ戻す
 static bool g_interactReq = false;
 static bool g_atoReq = false;
 static bool g_notchResetReq = false;
@@ -6570,6 +6854,9 @@ static float g_camYaw = 0.0f;
 static float g_camPitch = 0.0f;
 
 static bool g_mouseMode = true;
+static bool g_lightsOn = true;                // 照明（前照灯・手持ち光源・駅の照明）: オフは0、オンは晴れの0:00の明るさに固定
+static const float LIGHT_FIX_FLASH = 1.6f;    // 手持ち光源の固定値（晴れの0:00の値）
+static const float LIGHT_FIX_STATION = 1.7f;  // 駅の照明の固定値（晴れの0:00の値）
 
 static int  g_rev = 1;
 static double g_tod = 15.0;
@@ -6584,12 +6871,7 @@ static void updateSky(double tod) {
 	g_nightF = 1.0f - t * t * (3.0f - 2.0f * t);
 }
 static bool lampTime(double tod) {
-	const double w = 2.0 * PI * (tod - 12.0) / 24.0;
-	const V3 Ew = { 0.998f, 0.0f, -0.059f }, Nm = { -0.039f, 0.750f, -0.661f };
-	const V3 sd = norm(Ew * (float)sin(w) + Nm * (float)cos(w));
-	const float t = std::min(1.0f, std::max(0.0f, (sd.y + 0.18f) / 0.30f));
-	const float nf = 1.0f - t * t * (3.0f - 2.0f * t);
-	return (nf - 0.30f) / 0.45f > 0.02f;
+	return tod >= 17.5 || tod < 6.5;   // 点灯は 17:30、消灯は 6:30（時間だけで決まる）
 }
 static double nightSpan(double tod) {
 	if (!lampTime(tod)) return 0.0;
@@ -6602,8 +6884,6 @@ static float g_env[4] = { 0, 0, 0, 0 };
 static float g_sp0[HL_TRAIN_MAX][4], g_sp1[HL_TRAIN_MAX][4], g_spd[HL_TRAIN_MAX][4], g_spp[4];
 
 
-// 疑似RT用の処理（段階1）が終わり、疑似RTを選べるか
-static bool pseudoOK() { return !g_heavyFailed && g_bgPseudoReady.load(); }
 // 「最低」以降の読み込みが終わったか。HW-RT の GPU（段階3が失敗していない）は段階3、それ以外は段階2まで
 static bool rtUnlocked() { if (g_heavyFailed) return false; return g_hwRT ? g_bgHwDone.load() : g_bgSwDone.load(); }
 static bool gfxOK(int j) {
@@ -6624,13 +6904,15 @@ static void menuApply(int k, int sub = 0) {
 	}
 	else if (k == 1) g_todFrozen = !g_todFrozen;
 	else if (k == 9) g_mouseMode = !g_mouseMode;
-	else if (k == 10) { if (pseudoOK()) g_pseudoRT = !g_pseudoRT; }
-	else { int j = k - 2; if (gfxOK(j)) { g_gfx = j; g_pseudoRT = false; } }
+	else if (k == 10) { if (sub != 0) setWx((g_wx + sub + 4) % 4); else setWx((g_wx + 1) % 4); }
+	else if (k == 11) g_wxFrozen = !g_wxFrozen;
+	else if (k == 12) g_lightsOn = !g_lightsOn;
+	else { int j = k - 2; if (gfxOK(j)) { g_gfx = j; } }
 }
 static void menuMove(int dir) {
 	int k = g_menuSel + dir;
 	while (k >= 2 && k <= 8 && !gfxOK(k - 2)) k += dir;
-	if (k >= 0 && k <= 10) g_menuSel = k;
+	if (k >= 0 && k <= 12) g_menuSel = k;
 }
 
 
@@ -6660,7 +6942,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 	case WM_KEYDOWN:
 		if (!(lp & (1 << 30))) {
 			if (g_pause && (wp == VK_UP || wp == VK_DOWN || wp == VK_RETURN || wp == VK_LEFT || wp == VK_RIGHT)) {
-				if (wp == VK_LEFT || wp == VK_RIGHT) { if (g_menuSel == 0) menuApply(0, wp == VK_LEFT ? -1 : 1); }
+				if (wp == VK_LEFT || wp == VK_RIGHT) { if (g_menuSel == 0 || g_menuSel == 11) menuApply(g_menuSel, wp == VK_LEFT ? -1 : 1); }
 				else if (wp == VK_UP) menuMove(-1);
 				else if (wp == VK_DOWN) menuMove(1);
 				else menuApply(g_menuSel);
@@ -6681,7 +6963,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 			case VK_F11: toggleFullscreen(hwnd); break;
 			case 'E': g_interactReq = true; break;
 			case 'Q': g_atoReq = true; break;
-			case 'R': g_notchResetReq = true; break;
+			case 'R': if (g_driverSeat) g_notchResetReq = true; else if (!g_pause) g_homeReq = true; break;
 			case VK_RETURN: if (g_dead) g_respawnReq = true; break;
 			case VK_ESCAPE: g_pause = !g_pause; if (g_pause) g_menuSel = 0; break;
 			}
@@ -6695,13 +6977,13 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		}
 		if (g_pause) {
 			float mx = (float)(short)LOWORD(lp), my = (float)(short)HIWORD(lp);
-			for (int k = 0; k < 11; k++)
+			for (int k = 0; k < 13; k++)
 				if (mx >= g_menuR[k][0] && mx <= g_menuR[k][2] && my >= g_menuR[k][1] && my <= g_menuR[k][3]) {
 					if (k >= 2 && k <= 8 && !gfxOK(k - 2)) continue;
 					g_menuSel = k;
 					if (msg == WM_LBUTTONDOWN) {
 						int sub = 0;
-						if (k == 0) { const float t = (mx - g_menuR[0][0]) / (g_menuR[0][2] - g_menuR[0][0]); sub = t < 0.25f ? -1 : (t > 0.75f ? 1 : 0); }
+						if (k == 0 || k == 10) { const float t = (mx - g_menuR[k][0]) / (g_menuR[k][2] - g_menuR[k][0]); sub = t < 0.25f ? -1 : (t > 0.75f ? 1 : 0); }
 						menuApply(k, sub);
 					}
 				}
@@ -7040,6 +7322,7 @@ struct ColGrid {
 };
 
 static ColGrid g_colWorld;
+static ColGrid g_colRainWorld;   // 雨粒用（屋根の裏面＝下向き面も含める）
 static ColGrid g_colCar[3];
 static ColGrid g_colLeaf[2];
 static ColGrid g_colHDoor[NHD];
@@ -7057,6 +7340,7 @@ static void buildCollision(const Verts& worldAll) {
 		if (!skip) { world.push_back(worldAll[i]); world.push_back(worldAll[i + 1]); world.push_back(worldAll[i + 2]); }
 	}
 	g_colWorld.build(world, 8.0f, true);
+	g_colRainWorld.build(world, 8.0f, true, true);
 	if (g_hs.valid) for (int d = 0; d < NHD; d++) g_colHDoor[d].build(hzDoorWorld(d, 0.0f), 0.5f, false);
 	const bool hd[3] = { true, false, false }, tl[3] = { false, false, true };
 	for (int k = 0; k < 3; k++) {
@@ -7616,6 +7900,130 @@ static DynMesh makeDyn(UINT capVerts) {
 }
 static void dynSet(DynMesh& d, const Verts& v) { const UINT n = (UINT)std::min<size_t>(v.size(), d.cap); if (n) memcpy(d.ptr, v.data(), n * sizeof(Vtx)); d.m.n = n; }
 
+// ---- 3D の雨粒（天候: 雨・雷雨）----
+// 中心（自身。一人称ならカメラ位置）から半径 RAIN_RADIUS の円柱の中に、上空から一定の速度で粒を落とす。
+// 粒は何かに触れたら消える（地面・屋根・車両の屋根）。真上に屋根がある位置では出現させないので、
+// 屋根の下には雨が降らず、屋根の外に落ちた粒だけが見える。
+static const int   RAIN_MAX = 1000000;    // 粒の最大数（1粒は頂点6つ）
+static const float RAIN_RADIUS = 20.0f;    // 中心からの半径 [m]
+static const float RAIN_TOP = 22.0f;   // 出現高さ（中心の真上 [m]）。屋根より高い位置から落とす
+static const float RAIN_SPEED = 25.0f;   // 落下速度 [m/s]（一定）
+static const float RAIN_LEN = 0.5f;   // 粒の長さ [m]（落下方向の筋）
+static const float RAIN_HALFW = 0.012f;  // 粒の半幅 [m]
+static const float RAIN_SKY = 90.0f;   // 出現点の真上を調べる距離 [m]
+static const int   RAIN_SPAWN_TRY = 256;      // 1フレームに出現を試す回数（屋根の下では出現できず試し続けるための上限）
+
+struct RainDrop { V3 p; bool alive; };
+static RainDrop g_rain[RAIN_MAX];
+static DynMesh g_dynRain;
+// 当たり判定の対象。dn / up はワールドの下向き・上向きを、その物体の座標系に直したもの（車両は回転しているため）
+struct RainCollider { const ColGrid* g; M4 inv; V3 dn, up; };
+static std::vector<RainCollider> g_rainCols;
+
+// 方向ベクトル（平行移動なし）を行列で変換する。xfPoint と同じ向きの規則
+static V3 xfDir(const M4& m, V3 d) {
+	return { d.x * m.m[0][0] + d.y * m.m[1][0] + d.z * m.m[2][0],
+			 d.x * m.m[0][1] + d.y * m.m[1][1] + d.z * m.m[2][1],
+			 d.x * m.m[0][2] + d.y * m.m[1][2] + d.z * m.m[2][2] };
+}
+
+// 当たり判定の対象を集める: 静的な世界（地面・建物・屋根）と、近くの列車の車両
+static void rainCollectColliders(V3 c, const M4* trCW, const char* nearTr, size_t NTR) {
+	g_rainCols.clear();
+	g_rainCols.push_back({ &g_colRainWorld, ident(), V3{ 0.0f, -1.0f, 0.0f }, V3{ 0.0f, 1.0f, 0.0f } });
+	for (size_t ti = 0; ti < NTR; ti++) {
+		if (!nearTr[ti]) continue;
+		for (int i = 0; i < NUM_CARS; i++) {
+			const M4& w = trCW[ti * NUM_CARS + i];
+			const float dx = w.m[3][0] - c.x, dy = w.m[3][1] - c.y, dz = w.m[3][2] - c.z;
+			if (dx * dx + dy * dy + dz * dz > 40.0f * 40.0f) continue;
+			const M4 iv = inverse4(w);
+			g_rainCols.push_back({ &g_colCar[i == 0 ? 0 : (i == NUM_CARS - 1 ? 2 : 1)], iv,
+				xfDir(iv, V3{ 0.0f, -1.0f, 0.0f }), xfDir(iv, V3{ 0.0f, 1.0f, 0.0f }) });
+		}
+	}
+}
+
+// 点 p から下へ len だけ進む間に、何かに触れるか
+static bool rainTouchDown(V3 p, float len) {
+	for (const RainCollider& r : g_rainCols)
+		if (r.g->rayFirst(xfPoint(r.inv, p), r.dn, len) < 1e29f) return true;
+	return false;
+}
+
+// 点 p の真上に屋根や車両の屋根があるか（あれば、そこでは雨を出現させない）
+static bool rainCovered(V3 p) {
+	for (const RainCollider& r : g_rainCols)
+		if (r.g->rayFirst(xfPoint(r.inv, p), r.up, RAIN_SKY) < 1e29f) return true;
+	return false;
+}
+
+// 出現位置: 円柱の中の一様ランダムな水平位置、出現高さは少しばらつかせる
+static V3 rainSpawnPos(V3 c) {
+	const float u = (float)(g_wxRng() % 100000u) / 100000.0f;
+	const float a = (float)(g_wxRng() % 100000u) / 100000.0f * 6.2831853f;
+	const float jy = (float)(g_wxRng() % 1000u) / 1000.0f * 2.0f;
+	const float r = RAIN_RADIUS * sqrtf(u);
+	return { c.x + r * cosf(a), c.y + RAIN_TOP + jy, c.z + r * sinf(a) };
+}
+
+// 粒を1フレーム進める。円柱の外へ出た粒・何かに触れた粒は消え、足りなければ出現させる
+static void rainStep(V3 c, float dt, int wantN) {
+	const float len = RAIN_SPEED * dt;
+	int live = 0;
+	for (const RainDrop& d : g_rain) if (d.alive) live++;
+	int budget = RAIN_SPAWN_TRY;
+	for (RainDrop& d : g_rain) {
+		if (d.alive) {
+			const V3 prev = d.p;
+			d.p.y -= len;   // 一定の速度で落とす
+			const float hx = d.p.x - c.x, hz = d.p.z - c.z;
+			if (hx * hx + hz * hz > RAIN_RADIUS * RAIN_RADIUS || d.p.y < c.y - 60.0f || rainTouchDown(prev, len)) {
+				d.alive = false; live--;
+			}
+		}
+		else if (live < wantN && budget > 0) {
+			budget--;
+			const V3 p = rainSpawnPos(c);
+			if (!rainCovered(p)) { d.p = p; d.alive = true; live++; }
+		}
+	}
+}
+
+// 生きている粒を、カメラの方を向いた短い細長い面（2三角形）にする
+static void rainBuildVerts(Verts& v, V3 eye) {
+	v.clear(); v.reserve((size_t)RAIN_MAX * 6);
+	const V3 up = { 0.0f, 1.0f, 0.0f };
+	const V3 col = { 0.78f, 0.85f, 0.98f };
+	for (const RainDrop& d : g_rain) {
+		if (!d.alive) continue;
+		const V3 toEye = norm(eye - d.p);
+		V3 rt = cross(up, toEye);
+		const float rl = sqrtf(dot(rt, rt));
+		if (rl < 1e-6f) continue;
+		rt = rt * (RAIN_HALFW / rl);
+		const V3 tail = d.p + up * RAIN_LEN;
+		const V3 a = d.p - rt, b = d.p + rt, c2 = tail + rt, e = tail - rt;
+		v.push_back({ a, toEye, col, 0.0f }); v.push_back({ b, toEye, col, 0.0f }); v.push_back({ c2, toEye, col, 0.0f });
+		v.push_back({ a, toEye, col, 0.0f }); v.push_back({ c2, toEye, col, 0.0f }); v.push_back({ e, toEye, col, 0.0f });
+	}
+}
+
+// 雨粒を進めて、描く頂点を用意する。ポーズ中は描かず（粒は止めておく）、雨でなければ粒を消す
+static void updateRain(V3 eye, V3 center, float dt, const M4* trCW, const char* nearTr, size_t NTR) {
+	if (g_wx < WX_RAIN) {
+		for (RainDrop& d : g_rain) d.alive = false;
+		dynSet(g_dynRain, Verts());
+		return;
+	}
+	if (g_pause) { dynSet(g_dynRain, Verts()); return; }
+	rainCollectColliders(center, trCW, nearTr, NTR);
+	rainStep(center, dt, g_wx == WX_STORM ? 1600 : 1100);
+	Verts v;
+	rainBuildVerts(v, eye);
+	dynSet(g_dynRain, v);
+}
+
 
 static const int LED_W = 256, LED_H = 80;
 static const float LED_PITCH = 0.0185f;
@@ -7878,7 +8286,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 	HWND hwnd = CreateWindowW(L"TrainSimWnd", L"SilkHat Game series.  Now Loading... ", WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
 		rc.right - rc.left, rc.bottom - rc.top, nullptr, nullptr, hi, nullptr);
 	if (!hwnd || !initD3D(hwnd)) {
-		std::string m = "Direct3D 12 の初期化に失敗しました\n(Direct3D 12 対応GPU/ドライバーが必要です)\n\n" + g_shaderErr.substr(0, 1800);
+		std::string m = "Direct3D 12 の初期化に失敗しました\n(Direct3D 12 対応GPU/ドライバーが必要です)\n\n" + g_initErr + "\n" + g_shaderErr.substr(0, 1800);
 		MessageBoxA(nullptr, m.c_str(), "TrainSim", MB_OK); return 1;
 	}
 	SetWindowTextW(hwnd, L"SilkHat - Loading ...");
@@ -7915,7 +8323,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 	Mesh track = subMesh(world, 0, nTrack);
 	Mesh scenery = subMesh(world, nTrack, nScen);
 	Mesh bldInter = makeMesh(g_bldInter), bldGlass = makeMesh(g_bldGlass);
-	g_armMesh = makeMesh(buildArmVerts()); g_dynLamp = makeDyn(12000); ledInit(); destInit();
+	g_armMesh = makeMesh(buildArmVerts()); g_dynLamp = makeDyn(12000); g_dynRain = makeDyn((UINT)(RAIN_MAX * 6)); ledInit(); destInit();
 	g_sidePlateM[0] = makeMesh(buildSidePlate(1.0f)); g_sidePlateM[1] = makeMesh(buildSidePlate(-1.0f));
 	Mesh bodyMidL[NUM_LIV], bodyHeadL[NUM_LIV], bodyTailL[NUM_LIV];
 	Mesh rtMeshL[NUM_LIV][3];
@@ -7998,6 +8406,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 
 	LARGE_INTEGER fq, t0; QueryPerformanceFrequency(&fq); QueryPerformanceCounter(&t0);
 	double timeAcc = 0.0;
+	double prevTod = g_tod;   // 天候: 日付の変化の検出用
 	float fpsAcc = 0; int fpsFrames = 0;
 	const wchar_t* camNames[6] = { L"", L"追従 (1)", L"", L"", L"", L"一人称視点 (2)" };
 	float* cabPos = g_cabPos; bool* cabTarget = g_cabTgt;
@@ -8019,13 +8428,15 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 
 		if (g_pause) { g_interactReq = false; g_atoReq = false; g_notchResetReq = false; }
 		if (g_qToast) { setToast(g_qToast, g_qToastT); g_qToast = nullptr; }
-		if (g_respawnReq) {
-			g_respawnReq = false;
-			if (g_dead) {
-				g_dead = false; hp = 1000; hurtCool = 2.0f; hurtFlash = 0.0f; g_respHover = false;
+		if (g_respawnReq || g_homeReq) {
+			const bool wasDead = g_dead, home = g_homeReq;
+			g_respawnReq = false; g_homeReq = false;
+			if (wasDead || home) {
+				if (wasDead) { hp = 1000; hurtCool = 2.0f; hurtFlash = 0.0f; }
+				g_dead = false; g_respHover = false;
 				g_driverSeat = false; g_cam = 5;
 				fpSpawn(0.0f, 0);
-				setToast(L"リスポーンしました", 2.5f);
+				setToast(home ? L"自宅のベッドの横にリスポーンしました" : L"リスポーンしました", 2.5f);
 			}
 		}
 
@@ -8193,8 +8604,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 		}
 		pollShaderLoad();   // バックグラウンドのシェーダー読み込みが終わっていれば回収する（適用はしない）
 		// 選ばれたものを、いま使える範囲に丸める（未解禁のものは「オフ」の描画）
-		bool effPseudo = g_pseudoRT && pseudoOK();
-		int effGfx = (!effPseudo && g_gfx != 0 && gfxOK(g_gfx)) ? g_gfx : 0;
+		int effGfx = (g_gfx != 0 && gfxOK(g_gfx)) ? g_gfx : 0;
 		if (effGfx != 0 && !rtReady) {   // レイトレーシングのレベルを選んだ時だけ、BVH(またはBLAS/TLAS)を作る。ここで短時間止まる
 			waitFence(g_frameFence);
 			g_alloc->Reset(); g_cl->Reset(g_alloc, nullptr);
@@ -8202,19 +8612,19 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 			else {
 				flushInit();
 				MessageBoxW(nullptr, L"レイトレーシング用データの作成に失敗しました。グラフィックレベルを「オフ」に戻します", L"TrainSim", MB_OK);
-				g_gfx = 0; g_pseudoRT = false; effGfx = 0; effPseudo = false;
+				g_gfx = 0; effGfx = 0;
 			}
 			prevValid = false;   // 止まっていた間の時間が大きな dt にならないよう、時刻の基準をとり直す
 			QueryPerformanceCounter(&t0);
 		}
-		// 使う PSO の組: HW-RT のレベルだけ HW組（DXIL）、それ以外（疑似RT・SW-RT）は SW組（DXBC）
+		// 使う PSO の組: HW-RT のレベルだけ HW組（DXIL）、それ以外（SW-RT）は SW組（DXBC）
 		const bool useHw = effGfx != 0 && g_hwRT && g_bgHwDone.load();
 		const PsoSet& S = useHw ? g_setHW : g_setSW;
 		g_psoDepth = S.depth; g_psoScene = S.scene; g_psoGlass = S.glass; g_psoPost = S.post; g_psoDn = S.dn;
 		M4 vp = mul(lookAt(eye, at, { 0,1,0 }), perspective(1.0f, (float)g_w / g_h, 0.15f, 3000.0f));
-		GfxParam gp = effPseudo ? GFX_PSEUDO : GFX[effGfx];
+		GfxParam gp = GFX[effGfx];
 		if (!g_psoDn) gp.dnRad = 0.0f;   // dn パスがまだの間は、ぼかし・グローを省く（描画は止めない）
-		const bool lite = (effGfx == 0) && !effPseudo;
+		const bool lite = (effGfx == 0);
 		const bool camJump = !prevValid || g_cam != prevCam || fabsf(eye.x - prevEye.x) + fabsf(eye.y - prevEye.y) + fabsf(eye.z - prevEye.z) > 40.0f;
 
 		{
@@ -8234,13 +8644,37 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 			else sleepOn = false;
 			if (!skipping && !g_todFrozen) g_tod = fmod(g_tod + (double)dt * TOD_RATE, 24.0);
 		}
+		// 天候: 0:00 をまたいで日付が変わったら（フリーズ中でなければ）天候を振り直す
+		if (!g_wxFrozen && (g_tod < prevTod - 6.0 || g_tod > prevTod + 6.0)) {
+			setWx(rollWeather());
+			wchar_t wm[64]; swprintf_s(wm, L"天候が変わりました: %s", WX_NAME[g_wx]);
+			setToast(wm, 3.0f);
+		}
+		prevTod = g_tod;
+		if (g_wx == WX_STORM) {   // 雷雨: 数秒おきに青白い閃光（二段になることがある）
+			g_nextFlash -= dt;
+			if (g_nextFlash <= 0.0f && g_flashT <= 0.0f) {
+				g_flashT = 0.6f;
+				g_nextFlash = 4.0f + 10.0f * (float)(g_wxRng() % 1000u) / 1000.0f;
+			}
+		}
+		g_flashAmp = 0.0f;
+		if (g_flashT > 0.0f) {
+			g_flashT = std::max(0.0f, g_flashT - dt);
+			const float x = 0.6f - g_flashT;
+			g_flashAmp = std::min(1.0f, expf(-x * 18.0f) + (x > 0.18f ? 0.7f * expf(-(x - 0.18f) * 12.0f) : 0.0f));
+		}
 		updateSky(g_tod);
 		const float nightF = g_nightF;
-		const float lampOnF = std::min(1.0f, std::max(0.0f, (nightF - 0.30f) / 0.45f));
-		float sky[4] = { 0.52f + (0.01f - 0.52f) * nightF, 0.72f + (0.015f - 0.72f) * nightF, 0.96f + (0.045f - 0.96f) * nightF, 1 };
+		// 点灯の条件（17:30〜6:30、雨・雷雨）は従来どおり。明るさは固定（時刻・天候で変えない）
+		const float lightsF = (lampTime(g_tod) || g_wx == WX_RAIN || g_wx == WX_STORM) ? 1.0f : 0.0f;
+		const float litOn = g_lightsOn ? lightsF : 0.0f;   // 照明のオフ（0）とオン（固定値）
+		const bool flashOn = g_lightsOn && nightF > 0.309f;   // 懐中電灯は夜だけ（従来の点灯条件のまま）
+		const V3 skyC = wxSkyColCpu({ 0.52f + (0.01f - 0.52f) * nightF, 0.72f + (0.015f - 0.72f) * nightF, 0.96f + (0.045f - 0.96f) * nightF }, nightF, g_wx);
+		float sky[4] = { skyC.x, skyC.y, skyC.z, 1 };
 
 		{
-			g_env[0] = nightF; g_env[1] = lampOnF; g_env[2] = g_env[3] = 0.0f;
+			g_env[0] = nightF; g_env[1] = litOn; g_env[2] = (float)g_wx; g_env[3] = g_flashAmp;
 			// 前照灯: 回送・車庫内を除き、視点に近い順に最大 HL_TRAIN_MAX 編成の先頭車から出す
 			struct HlCand { float dd; size_t ti; };
 			std::vector<HlCand> hlc;
@@ -8285,6 +8719,18 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 
 
 		FrameCB cb{};
+		{   // 反射の判定用: 250m 以内の車両の箱（BVH の車両枠 4 つには依存しない）
+			int nb = 0;
+			for (size_t ti = 0; ti < NTR && nb < 32; ti++) {
+				if (!nearTr[ti]) continue;
+				for (int i = 0; i < NUM_CARS && nb < 32; i++) {
+					const M4& cm = trCW[ti * NUM_CARS + i];
+					const float ddx = cm.m[3][0] - eye.x, ddy = cm.m[3][1] - eye.y, ddz = cm.m[3][2] - eye.z;
+					if (ddx * ddx + ddy * ddy + ddz * ddz < 250.0f * 250.0f) { cb.trInv[nb] = inverse4(cm); nb++; }
+				}
+			}
+			cb.trN[0] = (float)nb;
+		}
 		cb.vp = vp; cb.invVp = inverse4(vp); cb.prevVp = camJump ? vp : prevVp;
 		cb.camPos[0] = eye.x; cb.camPos[1] = eye.y; cb.camPos[2] = eye.z;
 		cb.sunDir[0] = g_sunDir.x; cb.sunDir[1] = g_sunDir.y; cb.sunDir[2] = g_sunDir.z; cb.sunDir[3] = nightF;
@@ -8299,13 +8745,14 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 				if (q.y > 2.4f && q.y < 5.15f && (g_hs.roomLvl[1] > 0.5f || g_hs.lampLvl > 0.5f)) inLitRoom = true;
 			}
 		}
-		if (lampOnF > 0.02f && g_cam == 5 && !g_dead && g_fp.car < 0 && !inLitRoom) {
+		if (flashOn && g_cam == 5 && !g_dead && g_fp.car < 0 && !inLitRoom) {
 			const V3 fd = norm(at - eye), fr = norm(cross(V3{ 0, 1, 0 }, fd));
 			const V3 fpos = eye + fr * 0.18f + V3{ 0, -0.14f, 0 } + fd * 0.25f;
 			cb.flA[0] = fpos.x; cb.flA[1] = fpos.y; cb.flA[2] = fpos.z; cb.flA[3] = 1.0f;
 			cb.flB[0] = fd.x; cb.flB[1] = fd.y; cb.flB[2] = fd.z; cb.flB[3] = 0.86f;
-			cb.flC[0] = 0.97f; cb.flC[1] = 28.0f; cb.flC[2] = 1.6f * lampOnF;
+			cb.flC[0] = 0.97f; cb.flC[1] = 28.0f; cb.flC[2] = LIGHT_FIX_FLASH;
 		}
+		else cb.flA[3] = 0.0f;   // 懐中電灯が消えているときは光らせない
 		cb.rtA[0] = gp.shRays; cb.rtA[1] = gp.sunR; cb.rtA[2] = gp.aoRays; cb.rtA[3] = gp.aoDist;
 		cb.rtB[0] = gp.giRays; cb.rtB[1] = gp.refl; cb.rtB[2] = gp.maxDist; cb.rtB[3] = gp.flare;
 		cb.rtC[0] = gp.blur; cb.rtC[1] = 1.0f / g_w; cb.rtC[2] = 1.0f / g_h; cb.rtC[3] = (float)g_w / g_h;
@@ -8314,7 +8761,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 		cb.rtF[0] = (float)fmod(timeAcc, 7200.0); cb.rtF[1] = gp.ssao; cb.rtF[2] = 1.1f; cb.rtF[3] = gp.bloom;
 		cb.rtG[0] = gp.shafts; cb.rtG[1] = gp.cloud; cb.rtG[2] = gp.detail; cb.rtG[3] = gp.water;
 		cb.rtH[0] = gp.vol; cb.rtH[1] = gp.bounce2;
-		cb.rtH[2] = effPseudo ? 1.0f : 0.0f; cb.rtH[3] = 0.0f;
+		cb.rtH[2] = 0.0f; cb.rtH[3] = 0.0f;
 		for (int k = 0; k < 4; k++) { cb.roots[k] = g_rtRoots[k]; cb.triBase[k] = g_rtTriBase[k]; }
 		houseFillCB(cb, (float)fmod(timeAcc, 7200.0));
 		{
@@ -8348,7 +8795,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 				const V3& lp = g_lampPos[cands[s].li];
 				cb.lampP[s][0] = lp.x; cb.lampP[s][1] = lp.y; cb.lampP[s][2] = lp.z; cb.lampP[s][3] = 1.0f;
 			}
-			cb.lampI[0] = 0.10f + (1.7f - 0.10f) * lampOnF;
+			cb.lampI[0] = LIGHT_FIX_STATION * litOn;
 		}
 		for (int i = 0; i < 4; i++) {
 			cb.carType[i] = rtType[i];
@@ -8359,9 +8806,9 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 		hi2.kmh = focusKmh; hi2.handle = 0; hi2.d = 0.0f; hi2.nextStationName = g_stations[0].name;
 		hi2.doorPosLeft = focusDL; hi2.doorPosRight = focusDR; hi2.doorTargetLeft = false; hi2.doorTargetRight = false;
 		hi2.cabView = (g_cam == 5 && g_fp.seat == 2); hi2.driving = false; hi2.cam = camNames[g_cam]; hi2.toast = toast; hi2.toastT = toastT;
-		hi2.pause = g_pause;
+		hi2.pause = g_pause; hi2.wx = g_wx; hi2.wxFrozen = g_wxFrozen; hi2.rainT = (float)fmod(timeAcc, 600.0);
 		hi2.rev = 1; hi2.tod = (float)g_tod; hi2.todFrozen = g_todFrozen; hi2.menuSel = g_menuSel; hi2.mouseMode = g_mouseMode;
-		hi2.gfx = g_gfx; hi2.pseudo = g_pseudoRT; hi2.pseudoUnlocked = pseudoOK(); hi2.rtUnlocked = rtUnlocked(); hi2.hwRT = g_hwRT; hi2.swGpu = g_swGpu; hi2.gpu = g_gpuName; hi2.rtNote = g_rtNote; hi2.shaderLoading = shaderLoading(); hi2.shaderFailed = g_heavyFailed;
+		hi2.gfx = g_gfx; hi2.lightsOn = g_lightsOn; hi2.rtUnlocked = rtUnlocked(); hi2.hwRT = g_hwRT; hi2.swGpu = g_swGpu; hi2.gpu = g_gpuName; hi2.rtNote = g_rtNote; hi2.shaderLoading = shaderLoading(); hi2.shaderFailed = g_heavyFailed;
 		hi2.hp = hp; hi2.dead = g_dead; hi2.hurt = hurtFlash;
 		hi2.ato = 0;
 		hi2.cross = (g_cam == 5 && !g_dead);
@@ -8546,6 +8993,8 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 					drawMesh(i == 0 ? windF : windR, vp, w);
 				}
 			}
+			updateRain(eye, (g_cam == 5) ? eye : at, dt, trCW.data(), nearTr.data(), NTR);   // 3D の雨粒（屋根・車両の屋根に触れたら消える）
+			if (g_dynRain.m.n) { g_curTrain = false; setGlassBlend(0.35f); drawMesh(g_dynRain.m, vp, ident()); g_curTrain = true; setGlassBlend(bf2[0]); }
 			houseDrawGlass(vp, (float)fmod(timeAcc, 7200.0), { 1, 0, 0 });
 
 
