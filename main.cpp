@@ -105,7 +105,13 @@ static std::vector<StationData> g_stations;
 static float g_totalTrackLen = 0.0f;
 
 static const int   NUM_CARS = 4;
-static const float CAR_LEN = 20.0f, CAR_GAP = 0.5f, BOGIE_HALF = 7.0f;
+static const float CAR_LEN = 20.0f, CAR_GAP = 0.35f, BOGIE_HALF = 7.0f;
+static const float FENCE_H_K = 1.25f;        // 柵の高さの倍率（全ての柵。縦に伸ばす）
+static const float FENCE_YS[4] = { 0.50f, 0.78125f, 1.0625f, 1.625f };   // 横棒の高さ（元の3本を1.25倍し、1本追加）
+static const float CAR_GAP_DOWN = 1.0f;        // 下り線（line 0・家の手前側）の連結間隔。上り線は CAR_GAP
+static const float JOINT_SIDE_LEN = CAR_GAP_DOWN + 0.08f;   // 幌の横側の当たり判定の長さ（最も長い連結に合わせる）
+static const float HOOD_OVER = 0.08f;          // 蛇腹が隣の車体へ入り込む量（室内の仕切りより奥へは入れない）
+static const float JOINT_BELLOW_MAX = 1.2f;    // 連結部の渡り板の最大長（当たり判定用。隙間がこれ以下なら床が途切れない）
 static const float TRAIN_LEN = NUM_CARS * CAR_LEN + (NUM_CARS - 1) * CAR_GAP;
 static const float CAR_Y = 0.58f;
 static const double DEPART_TOL = 3.0;
@@ -449,6 +455,7 @@ static const int   NLINE = 2;
 static const int   LINE_TRK[NLINE] = { 0, 3 };
 static const int   NYT = 4, YCAP = 3;
 static const float YARD_LEN = 90.0f;
+static const float YARD_WALL_D = YARD_LEN * 0.6f + 34.0f;   // 車庫の壁（後続が止まる位置）: 車庫の入り口の横切り区間の外側
 static const float SLOT_PITCH = TRAIN_LEN + 6.5f;
 static const int   NTYPE = 2;
 enum { TT_LOCAL = 0, TT_EXPRESS = 1 };
@@ -472,12 +479,26 @@ static float baseLat(int trk, float s) {
 
 struct YardDef { int line = 0, trk = 0, side = 1; float b[NYT] = {}, T[NYT] = {}; };
 static YardDef g_yard[NLINE];
-struct PathDef { int base = 0, yard = -1, j = 0; };
+struct PathDef { int base = 0, yard = -1, j = 0; int lb = -1; float xs0 = 0.0f, xlen = 0.0f; };
+// 折り返し用の経路: 終着後の列車は駅の先へ進み、渡り線で線路の反対側へ移って戻り、車庫に入る
+// lb: 横位置の基になる線路（-1 なら base と同じ）。xlen != 0 の経路は xs0 から xlen かけて base → lb へ渡る
+static int turnPathBase() { return NTRK + NLINE * NYT; }
+static int xoPath(int line) { return turnPathBase() + 2 * line; }
+static int p1Path(int line) { return turnPathBase() + 2 * line + 1; }
+static int entryPath(int line, int j) { return turnPathBase() + 2 * NLINE + line * NYT + j; }
+static int turnTrkB(int trkA) { return trkA == 0 ? 1 : 2; }
+static float turnEdgeS(int line) { const int d = TRK_DIR[LINE_TRK[line]]; const StationData& st = g_stations[0]; return d > 0 ? st.platformS1 + 8.0f : st.platformS0 - 8.0f; }
+
 static std::vector<PathDef> g_paths;
 static int yardPath(int line, int j) { return NTRK + line * NYT + j; }
 static float pathLat(int pid, float s) {
 	const PathDef& p = g_paths[pid];
-	const float bl = baseLat(p.base, s);
+	if (p.xlen != 0.0f) {
+		const float t = std::min(1.0f, std::max(0.0f, relS(s - p.xs0) / p.xlen));
+		const float a = baseLat(p.base, s), b = baseLat(p.lb, s);
+		return a + (b - a) * rsm(t);
+	}
+	const float bl = baseLat(p.lb >= 0 ? p.lb : p.base, s);
 	if (p.yard < 0) return bl;
 	const YardDef& Y = g_yard[p.yard];
 	const float u = (float)Y.side * relS(s - Y.b[p.j]);
@@ -503,7 +524,7 @@ static void railLayoutInit() {
 	g_nStops = ns;
 	for (int i = 0; i < ns - 1; i++) { g_order[0][i] = i + 1; g_order[1][i] = ns - 1 - i; }
 	g_order[0][ns - 1] = 0; g_order[1][ns - 1] = 0;
-	g_paths.assign(NTRK + NLINE * NYT, PathDef());
+	g_paths.assign(turnPathBase() + 2 * NLINE + NLINE * NYT, PathDef());
 	for (int t = 0; t < NTRK; t++) g_paths[t].base = t;
 	for (int l = 0; l < NLINE; l++) {
 		YardDef& Y = g_yard[l]; Y.line = l; Y.trk = LINE_TRK[l]; Y.side = -TRK_DIR[Y.trk];
@@ -512,6 +533,13 @@ static void railLayoutInit() {
 			Y.b[j] = bs + Y.side * 25.0f * (NYT - 1 - j);
 			Y.T[j] = (Y.trk == 0 ? -1.0f : 1.0f) * (12.5f + 4.6f * j);
 			PathDef& p = g_paths[yardPath(l, j)]; p.base = Y.trk; p.yard = l; p.j = j;
+		}
+		{
+			const int trkA = LINE_TRK[l], trkB = turnTrkB(trkA), d = TRK_DIR[trkA];
+			const float X1 = turnEdgeS(l) + d * 12.0f;
+			PathDef& xo = g_paths[xoPath(l)]; xo.base = trkA; xo.lb = trkB; xo.xs0 = X1; xo.xlen = d * 40.0f;
+			PathDef& p1 = g_paths[p1Path(l)]; p1.base = trkB;
+			for (int j = 0; j < NYT; j++) { PathDef& ep = g_paths[entryPath(l, j)]; ep.base = trkA; ep.lb = trkB; ep.yard = l; ep.j = j; }
 		}
 	}
 
@@ -543,13 +571,14 @@ static void railLayoutInit() {
 }
 
 
-enum { TS_YARD, TS_PULL, TS_ORIGIN, TS_RUN, TS_DWELL, TS_TERM, TS_TOYARD };
+enum { TS_YARD, TS_PULL, TS_ORIGIN, TS_RUN, TS_DWELL, TS_TERM, TS_TOYARD, TS_TURN };
 struct Train {
 	int id = 0, line = 0, type = TT_LOCAL;
 	int liv = 11;   // 塗装の番号（LIVERIES の添字。既定は幻想9210f）
 	int dir = 1; float s = 0.0f, v = 0.0f; int path = 0;
 	int st = TS_YARD; int trip = -1; int pos = 0;
 	int yTrk = 0, ySlot = 0;
+	int turnStage = 0;   // TS_TURN: 0=駅の先へ進む 1=線路の反対側を戻る 2=車庫の入り口で待つ
 	int dwStage = 0; float dwTimer = 0.0f;
 	float doorL = 0.0f, doorR = 0.0f; bool tgtL = false, tgtR = false;
 	float cabPos[4] = { 0, 0, 0, 0 }; bool cabTgt[4] = { false, false, false, false };
@@ -677,7 +706,36 @@ static void computeSignals() {
 	}
 }
 
+// 折り返しの停止位置。0: 駅の閉塞を抜けた先（渡り線を通って反対側へ移る位置）、1: 車庫の入り口の手前
+static float turnStopS(const Train& t) {
+	const int trkA = LINE_TRK[t.line], d = TRK_DIR[trkA];
+	if (t.turnStage == 0) return wrapS(turnEdgeS(t.line) + d * 136.5f);   // 渡り線を抜けて、列車全体が反対側の線路に入る位置
+	return wrapS(g_yard[t.line].b[t.yTrk] + d * 25.0f);
+}
+static void startTurn(Train& t) {
+	t.st = TS_TURN; t.turnStage = 0; t.path = xoPath(t.line);
+	t.dwStage = 0; t.dwTimer = 0.0f; t.doorL = t.doorR = 0.0f; t.tgtL = t.tgtR = false;
+}
+// 車庫の入り口付近（駅側の線路を横切る区間）が空いているか。空いていなければ入り口の手前で待つ
+static bool turnEntryClear(const Train& t) {
+	const int trkA = LINE_TRK[t.line], d = TRK_DIR[trkA];
+	const YardDef& Y = g_yard[t.line];
+	const float e = (float)(-d), mouth = Y.b[t.yTrk], wall = wrapS(Y.b[0] + Y.side * YARD_WALL_D);
+	// 横切る区間（入り口の前後）には1台も入れない。壁の手前の区間は、動いている列車があれば待つ（止まっている後続は壁で待っているので許す）
+	const float cLo = (e < 0.0f) ? mouth - YARD_LEN - 2.0f : mouth - 10.0f, cHi = (e < 0.0f) ? mouth + 10.0f : mouth + YARD_LEN + 2.0f;
+	const float aLo = (e < 0.0f) ? wall - 80.0f : cHi, aHi = (e < 0.0f) ? cLo : wall + 80.0f;   // 壁より手前（入り口側）に動いてくる列車を見る
+	const float cs = wrapS(cLo), cl = relS(cHi - cLo), as = wrapS(aLo), al = relS(aHi - aLo);
+	for (const Train& o : g_rs.tr) {
+		if (o.id == t.id || trainBase(o) != trkA) continue;
+		float o0, ol; mainInterval(o, o0, ol);
+		if (ol <= 0.0f) continue;
+		if (ivOverlap(cs, cl, o0, ol, 0.0f)) return false;
+		if (o.v > 0.5f && ivOverlap(as, al, o0, ol, 0.0f)) return false;
+	}
+	return true;
+}
 static float stopTargetHead(const Train& t) {
+	if (t.st == TS_TURN) return turnStopS(t);
 	if (t.st == TS_RUN) return stopHead(t.line, g_order[t.line][t.pos]);
 	if (t.st == TS_PULL) return stopHead(t.line, 0);
 	if (t.st == TS_TOYARD) return slotHeadInto(t.line, t.yTrk, t.ySlot);
@@ -752,8 +810,12 @@ static void onArrive(Train& t) {
 		t.path = LINE_TRK[t.line];
 		t.st = TS_ORIGIN; t.dwStage = 0; t.dwTimer = 0;
 	}
+	else if (t.st == TS_TURN) {
+		if (t.turnStage == 0) { flipTrain(t); t.path = p1Path(t.line); t.turnStage = 1; }
+		else if (t.turnStage == 1) t.turnStage = 2;
+	}
 	else if (t.st == TS_TOYARD) {
-		flipTrain(t); t.st = TS_YARD; t.dwStage = 0;
+		flipTrain(t); t.st = TS_YARD; t.dwStage = 0; t.path = yardPath(t.line, t.yTrk);
 		R.yardOcc[t.line][t.yTrk][t.ySlot] = t.id;
 		t.doorL = t.doorR = 0.0f; t.tgtL = t.tgtR = false;
 	}
@@ -765,14 +827,17 @@ static int g_railRecoverCount = 0;
 
 
 static bool yardBoundNow(int line) { return !tripClaimable(line); }
-static float yardWallS(int line) { const YardDef& Y = g_yard[line]; return wrapS(Y.b[0] + Y.side * YARD_LEN * 0.6f); }
+static float yardWallS(int line) { const YardDef& Y = g_yard[line]; return wrapS(Y.b[0] + Y.side * YARD_WALL_D); }
 static bool yardWallActive(const Train& t) {
-	if (!yardBoundNow(t.line)) return false;
+	const bool bound = yardBoundNow(t.line);
 	for (const Train& o : g_rs.tr) {
 		if (o.id == t.id || o.line != t.line) continue;
 		bool on = false;
-		if (o.st == TS_TERM) on = true;
+		// 折り返し列車は、車庫の入り口で待つ間と車庫へ入る間、後続を止める（線路0を横切るため正面衝突を防ぐ）
+		if (o.st == TS_TURN) on = (o.turnStage == 2);
 		else if (o.st == TS_TOYARD) { float a, l; mainInterval(o, a, l); on = l > 0.0f; }
+		else if (!bound) continue;
+		else if (o.st == TS_TERM) on = true;
 		else if (o.st == TS_RUN && o.pos >= g_nStops - 1) on = true;
 		if (!on) continue;
 		if ((float)t.dir * relS(o.s - t.s) > 0.0f) return true;
@@ -798,7 +863,7 @@ static bool returnToYard(Train& t) {
 	int bj = -1, bs = -1;
 	for (int j = NYT - 1; j >= 0 && bj < 0; j--) for (int k = YCAP - 1; k >= 0; k--) {
 		bool taken = (R.yardOcc[t.line][j][k] >= 0);
-		for (const Train& o : R.tr) if (o.id != t.id && o.st == TS_TOYARD && o.line == t.line && o.yTrk == j && o.ySlot == k) taken = true;
+		for (const Train& o : R.tr) if (o.id != t.id && (o.st == TS_TOYARD || o.st == TS_TURN) && o.line == t.line && o.yTrk == j && o.ySlot == k) taken = true;
 		if (!taken) { bj = j; bs = k; break; }
 	}
 	if (bj < 0) return false;
@@ -814,7 +879,7 @@ static bool returnToYard(Train& t) {
 
 static void trainMove(Train& t, float dt) {
 	RailSim& R = g_rs;
-	const bool shunt = (t.st == TS_TOYARD);
+	const bool shunt = (t.st == TS_TOYARD || t.st == TS_TURN);
 	float vAllow = shunt ? V_SHUNT : (t.st == TS_PULL ? V_PULL : V_MAX);
 	auto cap = [&](float d, float vt, float margin) {
 		const float dd = std::max(0.0f, d - margin);
@@ -920,7 +985,7 @@ static void dispatchYard() {
 				if (o.id == pick->id || trainBase(o) != trk) continue;
 				float o0, ol; mainInterval(o, o0, ol);
 				if (ol > 0.0f && (ivOverlap(xs, xl, o0, ol, 0.0f) || (o.v > 3.0f && ivOverlap(bs, bl, o0, ol, 0.0f)))) { busy = true; break; }
-				if (o.st == TS_TERM || o.st == TS_TOYARD || o.st == TS_PULL) { busy = true; break; }
+				if (o.st == TS_TERM || o.st == TS_TOYARD || o.st == TS_PULL || o.st == TS_TURN) { busy = true; break; }
 			}
 			if (busy) continue;
 		}
@@ -956,29 +1021,36 @@ static void railStep(float dt) {
 				t.trip = t.trip; t.st = TS_RUN; t.pos = 0; t.tripT = 0.0f; t.dwStage = 0; t.dwTimer = 0;
 			}
 			break;
+		case TS_TURN:
+			if (t.turnStage == 2) {
+				t.v = 0.0f;
+				if (turnEntryClear(t)) { t.path = entryPath(t.line, t.yTrk); t.st = TS_TOYARD; t.dwStage = 0; t.dwTimer = 0.0f; }
+			}
+			else trainMove(t, dt);
+			break;
 		case TS_TERM:
 			if (dwellCycle(t, dt, R.clock, false)) {
 				if (!yardMoveClear(t)) break;
 				int bj = -1;
 				for (int j = NYT - 1; j >= 0 && bj < 0; j--) for (int s = YCAP - 1; s >= 0; s--) {
 					bool taken = (R.yardOcc[t.line][j][s] >= 0);
-					for (const Train& o : R.tr) if (o.st == TS_TOYARD && o.line == t.line && o.yTrk == j && o.ySlot == s) taken = true;
+					for (const Train& o : R.tr) if ((o.st == TS_TOYARD || o.st == TS_TURN) && o.line == t.line && o.yTrk == j && o.ySlot == s) taken = true;
 					if (!taken) { bj = j; t.yTrk = j; t.ySlot = s; break; }
 				}
-				if (bj >= 0) { flipTrain(t); t.st = TS_TOYARD; t.path = yardPath(t.line, bj); t.dwStage = 0; t.doorL = t.doorR = 0; }
+				if (bj >= 0) startTurn(t);
 			}
 			break;
 		}
 		stepDoors(t, dt);
 
-		if (t.st == TS_RUN || t.st == TS_PULL || t.st == TS_TOYARD) { if (t.v < 0.05f) t.stuckT += dt; else t.stuckT = 0.0f; }
+		if (t.st == TS_RUN || t.st == TS_PULL || t.st == TS_TOYARD || t.st == TS_TURN) { if (t.v < 0.05f) t.stuckT += dt; else t.stuckT = 0.0f; }
 		else t.stuckT = 0.0f;
 		{
 			const int homeTrk = LINE_TRK[t.line];
 			const bool wrongPlace = (trainBase(t) != homeTrk) ||
 				((t.st == TS_RUN || t.st == TS_PULL || t.st == TS_DWELL || t.st == TS_ORIGIN) && t.dir != TRK_DIR[homeTrk]);
 			bool recover = false;
-			if (t.st == TS_TOYARD) recover = t.stuckT > STUCK_SEC;
+			if (t.st == TS_TOYARD || t.st == TS_TURN) recover = t.stuckT > STUCK_SEC;
 			else if (t.st == TS_TERM) recover = (t.dwStage == 5 && t.dwTimer > STUCK_SEC);
 			else if (t.st == TS_RUN || t.st == TS_PULL) recover = wrongPlace ? (t.stuckT > 10.0f) : (t.stuckT > STUCK_SEC * 2.5f);
 			if (recover) returnToYard(t);
@@ -1240,15 +1312,15 @@ static void addStair(Verts& v, float s0, float lat, float halfW, float yTop, flo
 	}
 }
 static void addFenceSpan(Verts& v, V3 a, V3 b, float baseY, V3 col) {
-	const float ys[3] = { 0.40f, 0.85f, 1.30f };
-	for (int k = 0; k < 3; k++) addBeam(v, a + V3{ 0, ys[k] + baseY, 0 }, b + V3{ 0, ys[k] + baseY, 0 }, 0.022f, 0.022f, col);
+	for (int k = 0; k < 4; k++) addBeam(v, a + V3{ 0, FENCE_YS[k] + baseY, 0 }, b + V3{ 0, FENCE_YS[k] + baseY, 0 }, 0.022f, 0.022f, col);
 }
 static void addPost(Verts& v, V3 p, float h, V3 col) { addBox(v, p + V3{ 0, h * 0.5f, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 }, { 0.04f, h * 0.5f, 0.04f }, col); }
 
 // ---- 駅標（駅名と左右の隣の駅名）。線路と平行に、ホームの電光掲示板と電光掲示板の間に置く ----
 // 文字は GDI で描き、色の付いた画素を面にする（電光掲示板と同じ方式）。
 // 表と裏の両方に、それぞれの見る人から正しく読める向きで描く（見る人から見た右は cross(m, up)。ゲームの視点と同じ左手系）。
-static void signSide(Verts& v, V3 C, V3 up, V3 m, const std::wstring& name, const std::wstring& leftName, const std::wstring& rightName) {
+// arrow は電車の進む向き（< 0: 左へ、> 0: 右へ）。矢印は進行方向の1つだけ描く
+static void signSide(Verts& v, V3 C, V3 up, V3 m, const std::wstring& name, const std::wstring& leftName, const std::wstring& rightName, int arrow) {
 	const V3 rv = cross(m, up);   // 見る人から見た右（文字は左から右へ読む）
 	const int W = 368, H = 120, BAND = 86;   // 1 画素 = 0.0125m。標は 4.6m × 1.5m。上段（駅名）と下段（隣の駅名）
 	const float PX = 0.0125f;
@@ -1278,10 +1350,10 @@ static void signSide(Verts& v, V3 C, V3 up, V3 m, const std::wstring& name, cons
 	DrawTextW(dc, name.c_str(), -1, &rMain, fl | DT_CENTER);
 	SelectObject(dc, fSub); SetTextColor(dc, RGB(255, 255, 255));
 	RECT rLA = { 8, BAND, 44, H }, rLN = { 48, BAND, (int)halfW - 6, H }, rRN = { (int)halfW + 6, BAND, W - 48, H }, rRA = { W - 44, BAND, W - 8, H };
-	DrawTextW(dc, L"←", -1, &rLA, fl | DT_CENTER);
+	if (arrow < 0) DrawTextW(dc, L"←", -1, &rLA, fl | DT_CENTER);   // 電車が左へ向かう面だけ左の矢印
 	DrawTextW(dc, leftName.c_str(), -1, &rLN, fl | DT_LEFT | DT_END_ELLIPSIS);
 	DrawTextW(dc, rightName.c_str(), -1, &rRN, fl | DT_RIGHT | DT_END_ELLIPSIS);
-	DrawTextW(dc, L"→", -1, &rRA, fl | DT_CENTER);
+	if (arrow > 0) DrawTextW(dc, L"→", -1, &rRA, fl | DT_CENTER);   // 電車が右へ向かう面だけ右の矢印
 	GdiFlush();
 
 	// 面にする: 背景と青い帯は四角形、文字は色の付いた画素を横に連結して四角形にする
@@ -1314,7 +1386,7 @@ static void signSide(Verts& v, V3 C, V3 up, V3 m, const std::wstring& name, cons
 	SelectObject(dc, oldBmp); DeleteObject(bmp); DeleteDC(dc);
 }
 // 駅標: ホームの側（in）を向く表と、その反対の裏の両方を描く。左の隣の駅は、その見る人から見て左にある駅（線路の順の前後で決める）
-static void buildStationSign(Verts& v, int stn, float s, float lc, float in) {
+static void buildStationSign(Verts& v, int stn, float s, float lc, float in, int trk) {
 	const int ns = (int)g_stations.size();
 	if (ns < 1) return;
 	const int prevS = (stn - 1 + ns) % ns, nextS = (stn + 1) % ns;
@@ -1333,7 +1405,10 @@ static void buildStationSign(Verts& v, int stn, float s, float lc, float in) {
 		const V3 leftDir = cross(m, F.u) * -1.0f;      // 見る人から見て左の向き
 		const bool leftIsNext = dot(leftDir, F.f) > 0.0f;
 		const int leftS = leftIsNext ? nextS : prevS, rightS = leftIsNext ? prevS : nextS;
-		signSide(v, C + m * 0.095f, F.u, m, name, g_stations[leftS].name, g_stations[rightS].name);
+		const float travel = (float)TRK_DIR[trk];   // 電車の進む向き（F.f に対して +1 / -1）
+		// 電車の進む向き（F.f × travel）が見る人の左向きなら左の矢印、右向きなら右の矢印
+		const int arrow = (dot(leftDir, F.f) * travel > 0.0f) ? -1 : 1;
+		signSide(v, C + m * 0.095f, F.u, m, name, g_stations[leftS].name, g_stations[rightS].name, arrow);
 	}
 }
 static void buildStation(Verts& v, int stn) {
@@ -1361,41 +1436,16 @@ static void buildStation(Verts& v, int stn) {
 		g_curE = 0.0f;
 		g_curF = 0.0f;
 
-		for (int f = 0; f < P.nf; f++) {
-			const int trk = P.trk[f]; const float lat = P.edge[f] + (float)P.inward[f] * 0.20f;
-			std::vector<std::pair<float, float>> gaps;
-			int line = -1; for (int l = 0; l < NLINE; l++) if (LINE_TRK[l] == trk) line = l;
-			if (line >= 0) {
-				const int dir = TRK_DIR[trk]; const float sh = stopHead(line, stn);
-				for (int c = 0; c < NUM_CARS; c++) {
-					const float sc = sh - dir * (CAR_LEN * 0.5f + c * (CAR_LEN + CAR_GAP));
-					for (int k = 0; k < 3; k++) { const float sd = sc + dir * DOOR_Z[k]; gaps.push_back({ sd - 1.05f, sd + 1.05f }); }
-				}
-				std::sort(gaps.begin(), gaps.end());
-			}
-			float cur = P0 + 0.3f;
-			auto emit = [&](float a, float b) {
-				if (b - a < 0.05f) return;
-				const int n = std::max(1, (int)ceilf((b - a) / 2.5f)); const float step = (b - a) / n;
-				for (int i = 0; i <= n; i++) { const TFrame F = trackFrame(a + i * step); addPost(v, fPt(F, lat, PF_TOP), 1.25f, steel); }
-				for (int i = 0; i < n; i++) {
-					const TFrame F0 = trackFrame(a + i * step), F1 = trackFrame(a + (i + 1) * step);
-					addFenceSpan(v, fPt(F0, lat, PF_TOP), fPt(F1, lat, PF_TOP), 0.0f, rail);
-				}
-				};
-			for (auto& g : gaps) { if (g.second < cur || g.first > P1 - 0.3f) continue; emit(cur, std::min(g.first, P1 - 0.3f)); cur = std::max(cur, g.second); }
-			emit(cur, P1 - 0.3f);
-		}
 		if (stn != 0) {
 			const float lat = (P.inward[0] < 0) ? P.a + 0.15f : P.b - 0.15f;
 			const int n = (int)ceilf((P1 - P0) / 2.5f);
-			for (int i = 0; i <= n; i++) { const TFrame F = trackFrame(P0 + (P1 - P0) * i / n); addPost(v, fPt(F, lat, PF_TOP), 1.25f, steel); }
+			for (int i = 0; i <= n; i++) { const TFrame F = trackFrame(P0 + (P1 - P0) * i / n); addPost(v, fPt(F, lat, PF_TOP), 1.25f * FENCE_H_K, steel); }
 			for (int i = 0; i < n; i++) addFenceSpan(v, fPt(trackFrame(P0 + (P1 - P0) * i / n), lat, PF_TOP), fPt(trackFrame(P0 + (P1 - P0) * (i + 1) / n), lat, PF_TOP), 0.0f, rail);
 		}
 		for (int e = 0; e < 2; e++) {
 			const TFrame F = trackFrame(e ? P1 - 0.3f : P0 + 0.3f);
-			for (int k = 0; k < 3; k++) { const float ys[3] = { 0.40f, 0.85f, 1.30f }; fBox(v, F, (P.a + P.b) * 0.5f, PF_TOP + ys[k], 0.0f, { (P.b - P.a) * 0.5f, 0.022f, 0.022f }, rail); }
-			for (int i = 0; i <= 4; i++) addPost(v, fPt(F, P.a + (P.b - P.a) * i / 4.0f, PF_TOP), 1.25f, steel);
+			for (int k = 0; k < 4; k++) fBox(v, F, (P.a + P.b) * 0.5f, PF_TOP + FENCE_YS[k], 0.0f, { (P.b - P.a) * 0.5f, 0.022f, 0.022f }, rail);
+			for (int i = 0; i <= 4; i++) addPost(v, fPt(F, P.a + (P.b - P.a) * i / 4.0f, PF_TOP), 1.25f * FENCE_H_K, steel);
 		}
 
 		const float R0 = P0 + 30.0f;
@@ -1426,7 +1476,7 @@ static void buildStation(Verts& v, int stn) {
 				g_boardObjs.push_back(B);
 			}
 			// 駅標: 電光掲示板と電光掲示板の間（56m と 100m の中間）に、線路と平行に置く
-			buildStationSign(v, stn, P0 + 78.0f, e + in * 2.5f, in);
+			buildStationSign(v, stn, P0 + 78.0f, e + in * 2.5f, in, trk);
 			{
 				const TFrame F = trackFrame(stopHead(line, stn));
 				const float lc = e + in * 0.75f;
@@ -1559,19 +1609,21 @@ static void buildCrossing(Verts& v, float sc) {
 	g_xingObjs.push_back({ sc, F });
 }
 
+// 柵：1区間の長さは FENCE_DS
 static void buildFences(Verts& v) {
 	const V3 col = { 0.38f, 0.42f, 0.40f };
 	const int n = g_fenceN;
 	for (int side = 0; side < 2; side++) {
 		const float sg = side ? 1.0f : -1.0f;
 		for (int i = 0; i < n; i++) {
-			const float s0 = i * FENCE_DS, s1 = (i + 1) * FENCE_DS;
+			const float s0 = i * FENCE_DS, s1 = s0 + FENCE_DS;
 			bool skip = false;
-			for (float cs : g_crossS) { const float d = fabsf(relS((s0 + s1) * 0.5f - cs)); if (d < 5.2f) { skip = true; break; } }
+			for (float cs : g_crossS) { const float d = fabsf(relS(s0 + FENCE_DS * 0.5f - cs)); if (d < 5.2f) { skip = true; break; } }
 			if (skip) continue;
 			const TFrame F0 = trackFrame(s0), F1 = trackFrame(s1);
-			const V3 a = F0.p + F0.r * (sg * g_fenceL[side][i]) + V3{ 0, -0.2f, 0 }, b = F1.p + F1.r * (sg * g_fenceL[side][(i + 1) % n]) + V3{ 0, -0.2f, 0 };
-			addPost(v, a, 1.45f, col);
+			const V3 a = F0.p + F0.r * (sg * g_fenceL[side][i]) + V3{ 0, -0.2f, 0 };
+			const V3 b = F1.p + F1.r * (sg * fenceEnv(side, s1)) + V3{ 0, -0.2f, 0 };
+			addPost(v, a, 1.45f * FENCE_H_K, col);
 			addFenceSpan(v, a, b, 0.0f, col);
 		}
 	}
@@ -1615,6 +1667,15 @@ static Verts buildTrack() {
 		const YardDef& Y = g_yard[l];
 		const float farS = Y.b[j] + Y.side * (YARD_LEN + 6.0f + TRAIN_LEN + (YCAP - 1) * SLOT_PITCH + 12.0f);
 		buildBed(v, yardPath(l, j), Y.b[j] - Y.side * 6.0f, farS);
+	}
+	for (int l = 0; l < NLINE; l++) {
+		const int trkA = LINE_TRK[l], d = TRK_DIR[trkA];
+		const float X1 = turnEdgeS(l) + d * 12.0f;
+		buildBed(v, xoPath(l), X1 - 6.0f * d, X1 + 46.0f * d);   // 渡り線（線路1 へ寄せる区間）
+		for (int j = 0; j < NYT; j++) {
+			const float mouth = g_yard[l].b[j], e = (float)(-d);
+			buildBed(v, entryPath(l, j), mouth, mouth + e * YARD_LEN);   // 車庫の入り口で線路0を横切る区間
+		}
 	}
 	for (int i = 0; i < (int)g_stations.size(); i++) buildStation(v, i);
 	for (float cs : g_crossS) buildCrossing(v, cs);
@@ -2815,17 +2876,37 @@ namespace v3car {
 		v3_boxXYZ(body, -0.65f, 0.65f, 3.05f, Y_WIN1, z0, z1, C_SILVER);               // 開口の上
 	}
 
-	// 連結面の蛇腹（車両の外側へ 0.55m 出る）
-	static void v3_buildHood(Verts& body, float s) {
-		// 蛇腹（車両の外へ 0.55m）。中は空洞で、床の渡り板の上を通れる
-		const float z0 = std::min(s * CAR_HL, s * (CAR_HL + 0.55f));
-		const float z1 = std::max(s * CAR_HL, s * (CAR_HL + 0.55f));
-		v3_boxXYZ(body, -0.90f, -0.65f, 0.95f, 3.20f, z0, z1, C_HOOD);
-		v3_boxXYZ(body, 0.65f, 0.90f, 0.95f, 3.20f, z0, z1, C_HOOD);
-		v3_boxXYZ(body, -0.65f, 0.65f, 3.05f, 3.20f, z0, z1, C_HOOD);
-		const float f0 = std::min(s * (CAR_HL - 0.1f), s * (CAR_HL + 0.6f));
-		const float f1 = std::max(s * (CAR_HL - 0.1f), s * (CAR_HL + 0.6f));
-		v3_boxXYZ(body, -1.05f, 1.05f, 0.92f, Y_FLOOR, f0, f1, C_FLOOR);              // 渡り板
+	// 連結部の箱（両側と出入り口の上）。出入り口（|x|<0.65・高さ3.05まで）は開けておく。ext は車両端から外へ出る長さ。
+	// 本体メッシュには入れず、連結ごとに長さを変えて描く（v3_buildBellow）
+	static void v3_buildHoodBox(Verts& v, float s, float ext) {
+		const float z0 = std::min(s * CAR_HL, s * (CAR_HL + ext));
+		const float z1 = std::max(s * CAR_HL, s * (CAR_HL + ext));
+		v3_boxXYZ(v, -1.20f, -0.65f, 0.92f, 3.25f, z0, z1, C_HOOD);   // 左の側
+		v3_boxXYZ(v, 0.65f, 1.20f, 0.92f, 3.25f, z0, z1, C_HOOD);     // 右の側
+		v3_boxXYZ(v, -0.65f, 0.65f, 3.05f, 3.25f, z0, z1, C_HOOD);    // 出入り口の上（出入り口は開けておく）
+	}
+	// 渡り板（床）。隣の車両の床まで届く長さ
+	static void v3_buildHoodFloor(Verts& v, float s, float ext, float hw) {
+		const float f0 = std::min(s * (CAR_HL - 0.1f), s * (CAR_HL + ext));
+		const float f1 = std::max(s * (CAR_HL - 0.1f), s * (CAR_HL + ext));
+		v3_boxXYZ(v, -hw, hw, 0.92f, Y_FLOOR, f0, f1, C_FLOOR);     // 渡り板
+	}
+	// 連結面の蛇腹の単位形（長さ1）。描画時に z 方向へ伸ばして使う
+	static Verts v3_buildBellow(float s) {
+		Verts v; v3_buildHoodBox(v, s, 1.0f); v3_buildHoodFloor(v, s, 1.0f, 1.20f); return v;   // 箱と床（床は箱の幅に合わせる）
+	}
+	// 当たり判定用：渡り板だけを最大長で作る
+	// 当たり判定用の横側（出入り口の両側。出入り口は開けておく）
+	static Verts v3_buildBellowSides(float s, float ext) {
+		Verts v;
+		const float z0 = std::min(s * CAR_HL, s * (CAR_HL + ext));
+		const float z1 = std::max(s * CAR_HL, s * (CAR_HL + ext));
+		v3_boxXYZ(v, -1.20f, -0.65f, 0.92f, 3.25f, z0, z1, C_HOOD);
+		v3_boxXYZ(v, 0.65f, 1.20f, 0.92f, 3.25f, z0, z1, C_HOOD);
+		return v;
+	}
+	static Verts v3_buildBellowFloor(float s, float ext) {
+		Verts v; v3_buildHoodFloor(v, s, ext, 1.30f); return v;   // 当たり判定用の床（車両の床の幅）
 	}
 
 	// 台車と車輪
@@ -2947,8 +3028,8 @@ namespace v3car {
 		v3_sidePlate(body, +1.0f); v3_sidePlate(body, -1.0f);
 
 		// 前後の端
-		if (head) v3_cabEnd(body, glass, +1.0f, !forGame); else { v3_buildPlainEnd(body, +1.0f); v3_buildHood(body, +1.0f); }
-		if (tail) v3_cabEnd(body, glass, -1.0f, !forGame); else { v3_buildPlainEnd(body, -1.0f); v3_buildHood(body, -1.0f); }
+		if (head) v3_cabEnd(body, glass, +1.0f, !forGame); else { v3_buildPlainEnd(body, +1.0f); }
+		if (tail) v3_cabEnd(body, glass, -1.0f, !forGame); else { v3_buildPlainEnd(body, -1.0f); }
 
 		// 室内
 		v3_buildLiner(body, ops);
@@ -2993,6 +3074,11 @@ static void applyLivery(int li) {
 	v3car::V_LIV = &LIVERIES[li];
 }
 static Verts buildCarBody(bool head, bool tail, int li) { applyLivery(li); return v3car::v3_buildBody(head, tail); }
+static Verts buildBellow(float s) { return v3car::v3_buildBellow(s); }
+static Verts buildBellowFloor(float s, float ext) { return v3car::v3_buildBellowFloor(s, ext); }
+static Verts buildBellowSides(float s, float ext) { return v3car::v3_buildBellowSides(s, ext); }
+// 連結の蛇腹を、車両端 s*CAR_HL を固定したまま z 方向に長さ L へ伸ばす変換
+static M4 bellowXf(float s, float L) { return basisMat({ 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, L }, { 0, 0, s * v3car::CAR_HL * (1.0f - L) }); }
 static Verts buildCarGlassV3(bool head, bool tail) { return v3car::v3_buildGlass(head, tail); }
 
 static Verts buildCarBodyLegacy(bool head, bool tail) {
@@ -6752,7 +6838,7 @@ static void buildHud(const HudInfo& in) {
 		float pw = 520 * S, ph = 660 * S, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
 		hRect(x0, y0, x0 + pw, y0 + ph, Col{ 0.02f, 0.03f, 0.06f, 0.85f });
 		hText(L"一時停止中", W / 2, y0 + 12 * S, 2, cWhite, TA_CENTER);
-		hText(L"SilkHat 3D WalkingSimulator Ver.26.11.26", W / 2, y0 + 44 * S, 0, RGB(65, 105, 225), TA_CENTER);
+		hText(L"SilkHat 3D WalkingSimulator Ver.26.12.8", W / 2, y0 + 44 * S, 0, RGB(65, 105, 225), TA_CENTER);
 		for (int k = 0; k < 2; k++) {
 			float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 76 * S + k * 36 * S, by1 = by0 + 30 * S;
 			g_menuR[k][0] = bx0; g_menuR[k][1] = by0; g_menuR[k][2] = bx1; g_menuR[k][3] = by1;
@@ -6809,15 +6895,6 @@ static void buildHud(const HudInfo& in) {
 			const bool sel = (in.menuSel == k);
 			hRect(bx0, by0, bx1, by1, sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
 			swprintf_s(buf, L"%s 天候のフリーズ: %s", in.wxFrozen ? L"●" : L"○", in.wxFrozen ? L"ON（天候が変わりません）" : L"OFF（0:00・日付の変化で天候が変わります）");
-			hText(buf, W / 2, by0 + 5 * S, 1, cWhite, TA_CENTER);
-		}
-		{
-			const int k = 12;
-			const float bx0 = x0 + 90 * S, bx1 = x0 + pw - 90 * S, by0 = y0 + 556 * S, by1 = by0 + 27 * S;
-			g_menuR[k][0] = bx0; g_menuR[k][1] = by0; g_menuR[k][2] = bx1; g_menuR[k][3] = by1;
-			const bool sel = (in.menuSel == k);
-			hRect(bx0, by0, bx1, by1, sel ? Col{ 0.30f, 0.65f, 1.0f, 0.55f } : Col{ 0.40f, 0.40f, 0.45f, 0.25f });
-			swprintf_s(buf, L"%s 照明（前照灯・手持ち・駅）: %s", in.lightsOn ? L"●" : L"○", in.lightsOn ? L"オン" : L"オフ");
 			hText(buf, W / 2, by0 + 5 * S, 1, cWhite, TA_CENTER);
 		}
 		hText((L"GPU: " + in.gpu).c_str(), W / 2, y0 + ph - 68 * S, 0, cGray, TA_CENTER);
@@ -6906,13 +6983,12 @@ static void menuApply(int k, int sub = 0) {
 	else if (k == 9) g_mouseMode = !g_mouseMode;
 	else if (k == 10) { if (sub != 0) setWx((g_wx + sub + 4) % 4); else setWx((g_wx + 1) % 4); }
 	else if (k == 11) g_wxFrozen = !g_wxFrozen;
-	else if (k == 12) g_lightsOn = !g_lightsOn;
 	else { int j = k - 2; if (gfxOK(j)) { g_gfx = j; } }
 }
 static void menuMove(int dir) {
 	int k = g_menuSel + dir;
 	while (k >= 2 && k <= 8 && !gfxOK(k - 2)) k += dir;
-	if (k >= 0 && k <= 12) g_menuSel = k;
+	if (k >= 0 && k <= 11) g_menuSel = k;
 }
 
 
@@ -6977,7 +7053,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		}
 		if (g_pause) {
 			float mx = (float)(short)LOWORD(lp), my = (float)(short)HIWORD(lp);
-			for (int k = 0; k < 13; k++)
+			for (int k = 0; k < 12; k++)
 				if (mx >= g_menuR[k][0] && mx <= g_menuR[k][2] && my >= g_menuR[k][1] && my <= g_menuR[k][3]) {
 					if (k >= 2 && k <= 8 && !gfxOK(k - 2)) continue;
 					g_menuSel = k;
@@ -7345,6 +7421,10 @@ static void buildCollision(const Verts& worldAll) {
 	const bool hd[3] = { true, false, false }, tl[3] = { false, false, true };
 	for (int k = 0; k < 3; k++) {
 		Verts v = buildCarBody(hd[k], tl[k], LIV_BASE);
+		if (!hd[k]) { Verts b = buildBellowFloor(1.0f, JOINT_BELLOW_MAX); v.insert(v.end(), b.begin(), b.end()); }
+		if (!tl[k]) { Verts b = buildBellowFloor(-1.0f, JOINT_BELLOW_MAX); v.insert(v.end(), b.begin(), b.end()); }
+		if (!hd[k]) { Verts b = buildBellowSides(1.0f, JOINT_SIDE_LEN); v.insert(v.end(), b.begin(), b.end()); }
+		if (!tl[k]) { Verts b = buildBellowSides(-1.0f, JOINT_SIDE_LEN); v.insert(v.end(), b.begin(), b.end()); }
 		Verts g = buildCarGlass(hd[k], tl[k]); v.insert(v.end(), g.begin(), g.end());
 		if (hd[k]) { Verts w = buildWindscreen(1.0f); v.insert(v.end(), w.begin(), w.end()); }
 		if (tl[k]) { Verts w = buildWindscreen(-1.0f); v.insert(v.end(), w.begin(), w.end()); }
@@ -7881,12 +7961,23 @@ static int fpInteract(const M4* cw) {
 
 
 static V3 trainPos(const Train& T, float s) { const Pose P = trackAt(s); return P.p + rightOf(P.f) * pathLat(T.path, s); }
-static void trainCars(const Train& T, M4* out) {
+// 車両の進行方向と中心（track 上の位置 sc から）
+static void carPose(const Train& T, float sc, V3& fwd, V3& ctr) {
+	const float dir = (float)T.dir;
+	const V3 pf = trainPos(T, sc + dir * BOGIE_HALF), pr = trainPos(T, sc - dir * BOGIE_HALF);
+	fwd = norm(pf - pr);
+	ctr = (pf + pr) * 0.5f + V3{ 0, CAR_Y, 0 };
+}
+// 各車両の姿勢を求める。隣の車両との間隔は全ての連結で一定（CAR_GAP）
+static void trainCars(const Train& T, M4* out, float* gapOut) {
+	const float dir = (float)T.dir;
+	const float gap = (T.line == 0) ? CAR_GAP_DOWN : CAR_GAP;   // 下り線だけ連結間隔を広げる
 	for (int i = 0; i < NUM_CARS; i++) {
-		const float sc = wrapS(T.s - (float)T.dir * (CAR_LEN * 0.5f + i * (CAR_LEN + CAR_GAP)));
-		const V3 pf = trainPos(T, sc + (float)T.dir * BOGIE_HALF), pr = trainPos(T, sc - (float)T.dir * BOGIE_HALF);
-		const V3 fwd = norm(pf - pr), ctr = (pf + pr) * 0.5f + V3{ 0, CAR_Y, 0 };
+		const float sc = wrapS(T.s - dir * (CAR_LEN * 0.5f + i * (CAR_LEN + gap)));
+		V3 fwd, ctr;
+		carPose(T, sc, fwd, ctr);
 		out[i] = basisMat(rightOf(fwd), { 0, 1, 0 }, fwd, ctr);
+		if (gapOut) gapOut[i] = gap;
 	}
 }
 
@@ -8129,7 +8220,7 @@ static void destInit() {
 static void destTexts(const Train& T, std::wstring& left, std::wstring& right) {
 	left.clear(); right.clear();
 	const bool inService = T.st == TS_PULL || T.st == TS_ORIGIN || T.st == TS_RUN || T.st == TS_DWELL || (T.st == TS_TERM && T.trip >= 0);
-	const bool returning = T.st == TS_TOYARD || (T.st == TS_TERM && T.trip < 0);
+	const bool returning = T.st == TS_TOYARD || T.st == TS_TURN || (T.st == TS_TERM && T.trip < 0);
 	if (inService) { right = TYPE_NAME[T.type]; left = g_stations[g_order[T.line][g_nStops - 1]].name; }
 	else if (returning) right = L"回送";
 }
@@ -8332,6 +8423,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 		bodyHeadL[li] = makeMesh(buildCarBody(true, false, li));
 		bodyTailL[li] = makeMesh(buildCarBody(false, true, li));
 	}
+	Mesh bellowF = makeMesh(buildBellow(1.0f)), bellowB = makeMesh(buildBellow(-1.0f));
 	Mesh doorLeafL[NUM_LIV], doorLeafR[NUM_LIV];
 	for (int li = 0; li < NUM_LIV; li++) {
 		doorLeafL[li] = makeMesh(buildDoorLeaf(-1.0f, li));
@@ -8394,6 +8486,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 	railSync(g_tod);
 	const size_t NTR = g_rs.tr.size();
 	std::vector<M4> trCW(NTR * NUM_CARS); std::vector<char> nearTr(NTR, 0);
+	std::vector<float> trJG(NTR * NUM_CARS, CAR_GAP);
 	int focusTr = -1;
 	float regenWait = 0.0f, hpAcc = 0.0f;
 	int   hp = 1000; float hurtCool = 0.0f, hurtFlash = 0.0f;
@@ -8488,7 +8581,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 			const V3 h = trainPos(T, T.s), t2 = trainPos(T, wrapS(T.s - (float)T.dir * TRAIN_LEN));
 			const float d1 = (h.x - refPos.x) * (h.x - refPos.x) + (h.z - refPos.z) * (h.z - refPos.z), d2 = (t2.x - refPos.x) * (t2.x - refPos.x) + (t2.z - refPos.z) * (t2.z - refPos.z);
 			nearTr[ti] = (std::min(d1, d2) < 1300.0f * 1300.0f) || ((int)ti == focusTr);
-			if (nearTr[ti]) trainCars(T, &trCW[ti * NUM_CARS]);
+			if (nearTr[ti]) trainCars(T, &trCW[ti * NUM_CARS], &trJG[ti * NUM_CARS]);
 		}
 		{
 			const bool riding = g_fp.valid && (g_fp.car >= 0 || (g_fp.seat > 0 && g_fp.seatCar >= 0));
@@ -8894,9 +8987,20 @@ int WINAPI wWinMain(_In_ HINSTANCE hi, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 				const float ddx = w.m[3][0] - eye.x, ddy = w.m[3][1] - eye.y, ddz = w.m[3][2] - eye.z;
 				const float dd = sqrtf(ddx * ddx + ddy * ddy + ddz * ddz);
 				if (dd > 1300.0f) continue;
-				if (dd > NEAR_D) { drawMesh(rtMeshL[T.liv][(i == 0) ? 0 : (i == NUM_CARS - 1) ? 2 : 1], vp, w); continue; }
+				if (dd > NEAR_D) {
+					drawMesh(rtMeshL[T.liv][(i == 0) ? 0 : (i == NUM_CARS - 1) ? 2 : 1], vp, w);
+					const float* jg = &trJG[ti * NUM_CARS];
+					if (i < NUM_CARS - 1) drawMesh(bellowB, vp, mul(bellowXf(-1.0f, jg[i] + HOOD_OVER), w));
+					if (i > 0) drawMesh(bellowF, vp, mul(bellowXf(1.0f, jg[i - 1] + HOOD_OVER), w));
+					continue;
+				}
 				Mesh bodyMesh = (i == 0) ? bodyHeadL[T.liv] : (i == NUM_CARS - 1) ? bodyTailL[T.liv] : bodyMidL[T.liv];
 				drawMesh(bodyMesh, vp, w);
+				{
+					const float* jg = &trJG[ti * NUM_CARS];
+					if (i < NUM_CARS - 1) drawMesh(bellowB, vp, mul(bellowXf(-1.0f, jg[i] + HOOD_OVER), w));
+					if (i > 0) drawMesh(bellowF, vp, mul(bellowXf(1.0f, jg[i - 1] + HOOD_OVER), w));
+				}
 				if (dd < 80.0f && ti < 32) {   // 側面の方向幕（左右 2 枚、各車両）
 					drawMesh(g_sidePlateM[0], vp, w); drawMesh(g_sidePlateM[1], vp, w);
 					std::wstring sText; sideText(T, sText);
